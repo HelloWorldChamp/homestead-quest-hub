@@ -873,31 +873,36 @@ function renderAll() {
 initDropdowns();
 renderAll();
 </script>
-<!-- HOMESTEAD FIREBASE CLOUD SYNC -->
-<div id="fbSyncBar" style="position:fixed;bottom:14px;right:14px;z-index:9999;background:#3e2723;color:#fff8e7;border:3px solid #d4a359;border-radius:12px;padding:10px 14px;box-shadow:0 6px 18px rgba(0,0,0,0.35);font-family:inherit;font-size:13px;max-width:320px;">
+<!-- HOMESTEAD FIREBASE CLOUD SYNC v2 -->
+<div id="fbSyncBar" style="position:fixed;bottom:14px;right:14px;z-index:9999;background:#3e2723;color:#fff8e7;border:3px solid #d4a359;border-radius:12px;padding:10px 14px;box-shadow:0 6px 18px rgba(0,0,0,0.35);font-family:inherit;font-size:13px;max-width:340px;">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
     <strong>☁️ Cloud Sync</strong>
     <span id="fbStatus" style="font-size:11px;color:#ffd54f;">Not connected</span>
   </div>
+  <div style="display:flex;gap:6px;margin-bottom:6px;">
+    <input id="fbPassInput" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Secret key (12+ chars)" style="flex:1;padding:5px 8px;border-radius:6px;border:1px solid #d4a359;background:#fff8e7;color:#3e2723;font-size:12px;min-width:0;">
+    <button id="fbSaveKeyBtn" style="background:#558b2f;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-weight:bold;cursor:pointer;font-size:12px;">Connect</button>
+  </div>
   <div style="display:flex;gap:6px;">
-    <input id="fbPassInput" type="password" placeholder="Secret key (12+ chars)" style="flex:1;padding:5px 8px;border-radius:6px;border:1px solid #d4a359;background:#fff8e7;color:#3e2723;font-size:12px;min-width:0;">
-    <button id="fbConnectBtn" style="background:#558b2f;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-weight:bold;cursor:pointer;font-size:12px;">Sync</button>
+    <button id="fbPullBtn" style="flex:1;background:#1976d2;color:#fff;border:none;border-radius:6px;padding:5px 8px;font-weight:bold;cursor:pointer;font-size:11px;">⬇ Pull from Cloud</button>
+    <button id="fbPushBtn" style="flex:1;background:#ef6c00;color:#fff;border:none;border-radius:6px;padding:5px 8px;font-weight:bold;cursor:pointer;font-size:11px;">⬆ Push to Cloud</button>
   </div>
 </div>
 
 <script>
 (function() {
-  const DB_URL = "https://homestead-quest-hub-default-rtdb.firebaseio.com";
+  const DB_URL = "https://firebaseio.com";
   const KEY_STORAGE = "homestead_fb_secret_key";
   const STATE_KEY = "homestead_quest_hub_v5a";
-  const MAP_KEY = "homestead_garden_map_img";
 
   const passInput = document.getElementById("fbPassInput");
-  const connectBtn = document.getElementById("fbConnectBtn");
+  const connectBtn = document.getElementById("fbSaveKeyBtn");
+  const pullBtn = document.getElementById("fbPullBtn");
+  const pushBtn = document.getElementById("fbPushBtn");
   const statusEl = document.getElementById("fbStatus");
 
-  let lastSnapshot = "";
-  let isPulling = false;
+  let lastKnownState = localStorage.getItem(STATE_KEY) || "";
+  let busy = false;
 
   function getSecret() {
     return (localStorage.getItem(KEY_STORAGE) || "").trim();
@@ -912,99 +917,100 @@ renderAll();
     statusEl.style.color = color || "#ffd54f";
   }
 
-  function buildPayload() {
-    const rawState = localStorage.getItem(STATE_KEY);
-    const rawMap = localStorage.getItem(MAP_KEY);
-    return JSON.stringify({
-      state: rawState ? JSON.parse(rawState) : null,
-      map: rawMap || null,
-      updatedAt: Date.now()
-    });
-  }
-
-  async function pushToCloud(force) {
+  async function pushNow() {
     const secret = getSecret();
-    if (secret.length < 12 || isPulling) return;
-    const current = buildPayload();
-    if (!force && current === lastSnapshot) return;
+    if (secret.length < 12 || busy) return;
+    const raw = localStorage.getItem(STATE_KEY);
+    if (!raw) return;
 
+    busy = true;
     try {
-      setStatus("Saving...", "#81d4fa");
+      setStatus("Uploading...", "#81d4fa");
+      const payload = JSON.stringify({
+        state: JSON.parse(raw),
+        updatedAt: Date.now()
+      });
       const res = await fetch(`${DB_URL}/saves/${safePath(secret)}.json`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: current
+        body: payload
       });
-      if (!res.ok) throw new Error("Rule blocked (" + res.status + ")");
-      lastSnapshot = current;
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      lastKnownState = raw;
       setStatus("Synced ✓", "#a5d6a7");
     } catch (e) {
-      setStatus("Sync error - check rules/key", "#ef9a9a");
+      setStatus("Push err: " + e.message, "#ef9a9a");
+    } finally {
+      busy = false;
     }
   }
 
-  async function pullFromCloud(reloadIfChanged) {
+  async function pullNow(manual) {
     const secret = getSecret();
-    if (secret.length < 12) return;
+    if (secret.length < 12 || busy) return;
 
+    busy = true;
     try {
-      const res = await fetch(`${DB_URL}/saves/${safePath(secret)}.json`);
-      if (!res.ok) throw new Error("Read blocked (" + res.status + ")");
+      if (manual) setStatus("Downloading...", "#81d4fa");
+      const res = await fetch(`${DB_URL}/saves/${safePath(secret)}.json?t=${Date.now()}`);
+      if (!res.ok) throw new Error("HTTP " + res.status);
       const data = await res.json();
 
       if (!data || !data.state) {
-        await pushToCloud(true);
+        setStatus("No cloud save yet", "#ffd54f");
+        busy = false;
         return;
       }
 
-      const incomingStateStr = JSON.stringify(data.state);
-      const localStateStr = localStorage.getItem(STATE_KEY) || "";
-      const incomingMap = data.map || "";
-      const localMap = localStorage.getItem(MAP_KEY) || "";
+      const incomingStr = JSON.stringify(data.state);
+      const localStr = localStorage.getItem(STATE_KEY) || "";
 
-      if (incomingStateStr !== localStateStr || incomingMap !== localMap) {
-        isPulling = true;
-        localStorage.setItem(STATE_KEY, incomingStateStr);
-        if (incomingMap) localStorage.setItem(MAP_KEY, incomingMap);
-        lastSnapshot = buildPayload();
-        isPulling = false;
-        setStatus("Updated from cloud!", "#a5d6a7");
-        if (reloadIfChanged) location.reload();
+      if (incomingStr !== localStr) {
+        localStorage.setItem(STATE_KEY, incomingStr);
+        lastKnownState = incomingStr;
+        setStatus("Loaded! Refreshing...", "#a5d6a7");
+        window.location.href = window.location.pathname + "?synced=" + Date.now();
+        return;
       } else {
-        lastSnapshot = buildPayload();
+        lastKnownState = incomingStr;
         setStatus("Synced ✓", "#a5d6a7");
       }
     } catch (e) {
-      setStatus("Check rules / 12+ char key", "#ef9a9a");
+      setStatus("Pull err: " + e.message, "#ef9a9a");
+    } finally {
+      busy = false;
     }
   }
 
-  const savedSecret = getSecret();
-  if (savedSecret.length >= 12) {
-    passInput.value = savedSecret;
-    pullFromCloud(true);
+  const saved = getSecret();
+  if (saved.length >= 12) {
+    passInput.value = saved;
+    pullNow(false);
   }
 
-  connectBtn.addEventListener("click", async () => {
+  connectBtn.addEventListener("click", () => {
     const val = passInput.value.trim();
     if (val.length < 12) {
-      alert("Please enter a secret passphrase that is at least 12 characters long!");
+      alert("Enter a secret key that is at least 12 characters long.");
       return;
     }
     localStorage.setItem(KEY_STORAGE, val);
-    await pullFromCloud(true);
+    pullNow(true);
   });
+
+  pullBtn.addEventListener("click", () => pullNow(true));
+  pushBtn.addEventListener("click", () => pushNow());
 
   setInterval(() => {
     const secret = getSecret();
-    if (secret.length < 12) return;
-    const nowStr = buildPayload();
-    if (nowStr !== lastSnapshot) {
-      pushToCloud(false);
+    if (secret.length < 12 || busy) return;
+    const currentLocal = localStorage.getItem(STATE_KEY) || "";
+    if (currentLocal && currentLocal !== lastKnownState) {
+      pushNow();
     } else {
-      pullFromCloud(true);
+      pullNow(false);
     }
-  }, 4000);
+  }, 5000);
 })();
 </script>
 </body>
