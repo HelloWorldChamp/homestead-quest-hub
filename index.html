@@ -873,5 +873,139 @@ function renderAll() {
 initDropdowns();
 renderAll();
 </script>
+<!-- HOMESTEAD FIREBASE CLOUD SYNC -->
+<div id="fbSyncBar" style="position:fixed;bottom:14px;right:14px;z-index:9999;background:#3e2723;color:#fff8e7;border:3px solid #d4a359;border-radius:12px;padding:10px 14px;box-shadow:0 6px 18px rgba(0,0,0,0.35);font-family:inherit;font-size:13px;max-width:320px;">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+    <strong>☁️ Cloud Sync</strong>
+    <span id="fbStatus" style="font-size:11px;color:#ffd54f;">Not connected</span>
+  </div>
+  <div style="display:flex;gap:6px;">
+    <input id="fbPassInput" type="password" placeholder="Secret key (12+ chars)" style="flex:1;padding:5px 8px;border-radius:6px;border:1px solid #d4a359;background:#fff8e7;color:#3e2723;font-size:12px;min-width:0;">
+    <button id="fbConnectBtn" style="background:#558b2f;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-weight:bold;cursor:pointer;font-size:12px;">Sync</button>
+  </div>
+</div>
+
+<script>
+(function() {
+  const DB_URL = "https://firebaseio.com";
+  const KEY_STORAGE = "homestead_fb_secret_key";
+  const STATE_KEY = "homestead_quest_hub_v1";
+  const MAP_KEY = "homestead_garden_map_img";
+
+  const passInput = document.getElementById("fbPassInput");
+  const connectBtn = document.getElementById("fbConnectBtn");
+  const statusEl = document.getElementById("fbStatus");
+
+  let lastSnapshot = "";
+  let isPulling = false;
+
+  function getSecret() {
+    return (localStorage.getItem(KEY_STORAGE) || "").trim();
+  }
+
+  function safePath(secret) {
+    return encodeURIComponent(secret.replace(/[.#$\[\]\/]/g, "_"));
+  }
+
+  function setStatus(msg, color) {
+    statusEl.textContent = msg;
+    statusEl.style.color = color || "#ffd54f";
+  }
+
+  function buildPayload() {
+    const rawState = localStorage.getItem(STATE_KEY);
+    const rawMap = localStorage.getItem(MAP_KEY);
+    return JSON.stringify({
+      state: rawState ? JSON.parse(rawState) : null,
+      map: rawMap || null,
+      updatedAt: Date.now()
+    });
+  }
+
+  async function pushToCloud(force) {
+    const secret = getSecret();
+    if (secret.length < 12 || isPulling) return;
+    const current = buildPayload();
+    if (!force && current === lastSnapshot) return;
+
+    try {
+      setStatus("Saving...", "#81d4fa");
+      const res = await fetch(`${DB_URL}/saves/${safePath(secret)}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: current
+      });
+      if (!res.ok) throw new Error("Rule blocked (" + res.status + ")");
+      lastSnapshot = current;
+      setStatus("Synced ✓", "#a5d6a7");
+    } catch (e) {
+      setStatus("Sync error - check rules/key", "#ef9a9a");
+    }
+  }
+
+  async function pullFromCloud(reloadIfChanged) {
+    const secret = getSecret();
+    if (secret.length < 12) return;
+
+    try {
+      const res = await fetch(`${DB_URL}/saves/${safePath(secret)}.json`);
+      if (!res.ok) throw new Error("Read blocked (" + res.status + ")");
+      const data = await res.json();
+
+      if (!data || !data.state) {
+        await pushToCloud(true);
+        return;
+      }
+
+      const incomingStateStr = JSON.stringify(data.state);
+      const localStateStr = localStorage.getItem(STATE_KEY) || "";
+      const incomingMap = data.map || "";
+      const localMap = localStorage.getItem(MAP_KEY) || "";
+
+      if (incomingStateStr !== localStateStr || incomingMap !== localMap) {
+        isPulling = true;
+        localStorage.setItem(STATE_KEY, incomingStateStr);
+        if (incomingMap) localStorage.setItem(MAP_KEY, incomingMap);
+        lastSnapshot = buildPayload();
+        isPulling = false;
+        setStatus("Updated from cloud!", "#a5d6a7");
+        if (reloadIfChanged) location.reload();
+      } else {
+        lastSnapshot = buildPayload();
+        setStatus("Synced ✓", "#a5d6a7");
+      }
+    } catch (e) {
+      setStatus("Check rules / 12+ char key", "#ef9a9a");
+    }
+  }
+
+  const savedSecret = getSecret();
+  if (savedSecret.length >= 12) {
+    passInput.value = savedSecret;
+    pullFromCloud(true);
+  }
+
+  connectBtn.addEventListener("click", async () => {
+    const val = passInput.value.trim();
+    if (val.length < 12) {
+      alert("Please enter a secret passphrase that is at least 12 characters long!");
+      return;
+    }
+    localStorage.setItem(KEY_STORAGE, val);
+    await pullFromCloud(true);
+  });
+
+  setInterval(() => {
+    const secret = getSecret();
+    if (secret.length < 12) return;
+    const nowStr = buildPayload();
+    if (nowStr !== lastSnapshot) {
+      pushToCloud(false);
+    } else {
+      pullFromCloud(true);
+    }
+  }, 4000);
+})();
+</script>
 </body>
 </html>
