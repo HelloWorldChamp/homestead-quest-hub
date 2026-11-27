@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Homestead Quest Hub v5a</title>
+<style>
+  :root {
+    --bg: #f4ebd9;
+    --panel: #fffaf0;
+    --wood: #6b4423;
+    --wood-dark: #4a2e16;
+    --wood-light: #9c6b3e;
+    --gold: #e6a822;
+    --gold-bg: #fff4d1;
+    --green: #4c8c38;
+    --green-light: #e4f3df;
+    --text: #3a2614;
+    --muted: #7a624b;
+    --border: #d4be98;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); }
+  header {
+    background: linear-gradient(180deg, var(--wood) 0%, var(--wood-dark) 100%);
+    color: #fffaf0; padding: 14px 20px; border-bottom: 4px solid #2d1b0c;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .brand-area { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .nameplate {
+    padding: 6px 14px; border-radius: 10px; font-weight: 800; font-size: 0.95rem;
+    border: 2px solid var(--gold); background: #5a381b; color: #fff7dc;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.35); display: inline-flex; align-items: center; gap: 6px;
+  }
+  .np-sprout { background: #3b5e2b; border-color: #9be070; color: #f2ffe8; }
+  .np-golden { background: linear-gradient(90deg, #7c5200, #b88014); border-color: #ffe375; color: #fffbe0; }
+  .np-royal { background: linear-gradient(90deg, #3c2669, #6941a8); border-color: #d9b8ff; color: #f7edff; }
+  .np-master { background: linear-gradient(90deg, #7a2323, #b54524); border-color: #ffb870; color: #fff3e6; }
+  .np-forest { background: linear-gradient(90deg, #1d4d3e, #2f7a62); border-color: #8cf2cf; color: #e6fff7; }
+
+  .hud-stats { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .stat-pill {
+    background: rgba(0,0,0,0.3); border: 2px solid var(--wood-light);
+    padding: 6px 12px; border-radius: 10px; font-size: 0.9rem; font-weight: 700;
+  }
+  .xp-wrap { width: 150px; background: #2a180a; height: 12px; border-radius: 8px; overflow: hidden; border: 1px solid #9c6b3e; margin-top: 3px; }
+  .xp-fill { height: 100%; background: linear-gradient(90deg, #6cc447, #b5e853); width: 0%; transition: width 0.3s; }
+
+  nav {
+    background: #e6d5b8; border-bottom: 3px solid var(--border);
+    padding: 8px 20px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between;
+  }
+  .nav-tabs, .save-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+  button {
+    cursor: pointer; border: 2px solid var(--wood); background: var(--panel);
+    color: var(--wood-dark); font-weight: 700; padding: 7px 13px; border-radius: 8px;
+    transition: transform 0.1s, background 0.15s;
+  }
+  button:hover { background: #f7ebd2; transform: translateY(-1px); }
+  button.active { background: var(--wood); color: #fffaf0; }
+  button.primary { background: var(--green); border-color: #2f5e21; color: #fff; }
+  button.primary:hover { background: #3f782d; }
+  button.gold-btn { background: var(--gold); border-color: #9e6e08; color: #2b1a00; }
+
+  main { max-width: 1180px; margin: 18px auto; padding: 0 16px 40px; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .card {
+    background: var(--panel); border: 2px solid var(--border); border-radius: 12px;
+    padding: 16px; margin-bottom: 16px; box-shadow: 0 3px 0 #d9c4a3;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+
+  /* Map */
+  .map-box {
+    position: relative; width: 100%; min-height: 430px; background: #dfd0b6;
+    border: 3px dashed var(--wood-light); border-radius: 12px; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .map-img { width: 100%; display: block; filter: grayscale(100%); transition: filter 0.5s; }
+  .map-img.all-done { filter: grayscale(0%); }
+  .zone-pin {
+    position: absolute; transform: translate(-50%, -50%);
+    background: rgba(58, 38, 20, 0.92); color: #fffaf0; border: 2px solid var(--gold);
+    padding: 6px 11px; border-radius: 20px; font-size: 0.82rem; font-weight: 700;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.4); user-select: none;
+  }
+  .zone-pin.done { background: var(--green); border-color: #d9ffb3; }
+
+  /* Quests */
+  .quest-item {
+    border: 2px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px;
+    background: #fffdf8; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+  }
+  .quest-item.completed { background: var(--green-light); border-color: #9ac98b; }
+  .quest-item.locked { opacity: 0.65; background: #efe6d5; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; margin-right: 5px; }
+  .b-xp { background: #e3f0ff; color: #1a4f8b; }
+  .b-gold { background: var(--gold-bg); color: #855800; }
+  .b-cost { background: #fce8e6; color: #8c261c; }
+  .b-lock { background: #e0d5c3; color: #5c4936; }
+
+  /* Table */
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  th, td { border-bottom: 1px solid var(--border); padding: 9px 8px; text-align: left; }
+  th { background: #ede0c9; }
+  input[type="text"], input[type="number"], select, textarea {
+    width: 100%; padding: 7px 9px; border: 2px solid var(--border); border-radius: 7px; background: #fff; color: var(--text);
+  }
+
+  /* Toast & Modal */
+  #toast {
+    position: fixed; bottom: 20px; right: 20px; background: var(--wood-dark); color: #fffaf0;
+    border: 3px solid var(--gold); padding: 14px 18px; border-radius: 12px; font-weight: 700;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.4); display: none; z-index: 999; max-width: 340px;
+  }
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none;
+    align-items: center; justify-content: center; z-index: 900; padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal { background: var(--panel); border: 3px solid var(--wood); border-radius: 14px; padding: 20px; width: 100%; max-width: 480px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand-area">
+    <div>
+      <div style="font-size:1.25rem; font-weight:900; letter-spacing:0.5px;">🌻 Homestead Quest Hub <span style="font-size:0.8rem; opacity:0.8;">v5a</span></div>
+      <div id="activeNameplate" class="nameplate np-sprout" style="margin-top:4px;">🌱 Sprout Homesteader</div>
+    </div>
+  </div>
+  <div class="hud-stats">
+    <div class="stat-pill">
+      <div>Level <span id="hudLevel">1</span> (<span id="hudXp">0</span>/<span id="hudNextXp">250</span> XP)</div>
+      <div class="xp-wrap"><div class="xp-fill" id="xpBar"></div></div>
+    </div>
+    <div class="stat-pill">🪙 <span id="hudGold">100</span> Gold</div>
+    <div class="stat-pill">🗺️ <span id="hudZones">0</span>/7 Zones</div>
+    <div class="stat-pill">💰 $<span id="hudSpent">0</span> / $<span id="hudEst">0</span></div>
+  </div>
+</header>
+
+<nav>
+  <div class="nav-tabs">
+    <button class="active" onclick="switchView('map', this)">🗺️ Homestead Map</button>
+    <button onclick="switchView('quests', this)">📜 Quest Log (70)</button>
+    <button onclick="switchView('budget', this)">💰 Cost Tracker</button>
+    <button onclick="switchView('rewards', this)">🏆 Rewards & Name Plates</button>
+    <button class="tab-btn" onclick="window.location.href='homestead_quest_hub-v5b.html'">🐾 Pet Room</button>
+
+  </div>
+  <div class="save-tools">
+    <button onclick="exportSave()">💾 Export Save</button>
+    <button onclick="document.getElementById('importFile').click()">📂 Import Save</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importSave(event)">
+  </div>
+</nav>
+
+<main>
+  <!-- MAP VIEW -->
+  <section id="view-map" class="view active">
+    <div class="card" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;">
+      <div>
+        <strong>Interactive Garden Map</strong> — Click any zone pin to jump to its quests, or drag pins when Adjust Mode is on.
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button onclick="document.getElementById('mapUpload').click()">🖼️ Load Map Image</button>
+        <input type="file" id="mapUpload" accept="image/*" style="display:none" onchange="loadMapImage(event)">
+        <button id="dragToggleBtn" onclick="toggleDragMode()">📍 Adjust Pin Positions: OFF</button>
+      </div>
+    </div>
+
+    <div class="map-box" id="mapContainer">
+      <img id="mapImg" class="map-img" alt="Upload your garden layout image using the button above" style="display:none;">
+      <div id="mapPlaceholder" style="text-align:center; padding:30px; color:var(--muted);">
+        <div style="font-size:2.2rem;">🏡</div>
+        <p><strong>No map image loaded yet.</strong><br>Click <em>"Load Map Image"</em> above to place your garden layout behind the 7 zone pins.</p>
+      </div>
+      <div id="pinsLayer"></div>
+    </div>
+
+    <h3 style="margin-top:20px;">Zone Progress Overview</h3>
+    <div class="grid-3" id="zoneCards"></div>
+  </section>
+
+  <!-- QUESTS VIEW -->
+  <section id="view-quests" class="view">
+    <div class="card" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;">
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <label><strong>Filter Zone:</strong></label>
+        <select id="zoneFilter" onchange="renderQuests()" style="width:auto;"></select>
+        <select id="statusFilter" onchange="renderQuests()" style="width:auto;">
+          <option value="all">All Quests</option>
+          <option value="avail">Available Now</option>
+          <option value="done">Completed</option>
+          <option value="locked">Locked</option>
+        </select>
+      </div>
+      <button class="primary" onclick="openQuestModal()">+ Add New Quest</button>
+    </div>
+    <div id="questList"></div>
+  </section>
+
+  <!-- BUDGET VIEW -->
+  <section id="view-budget" class="view">
+    <div class="card">
+      <h3 style="margin-top:0;">Estimated vs. Actual Project Costs</h3>
+      <p style="color:var(--muted); margin-top:0;">Update actual receipt costs below as you purchase supplies for each quest.</p>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Zone</th>
+              <th>Quest</th>
+              <th>Required Items</th>
+              <th>Est. Cost ($)</th>
+              <th>Actual Cost ($)</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="budgetTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- REWARDS & NAME PLATES VIEW -->
+  <section id="view-rewards" class="view">
+    <div class="grid-2">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h3 style="margin:0;">🎁 Real-Life Treat Shop</h3>
+          <button class="gold-btn" onclick="openRewardModal()">+ Add Custom Reward</button>
+        </div>
+        <p style="color:var(--muted); font-size:0.9rem;">Spend your hard-earned Quest Gold on guilt-free real-world rewards!</p>
+        <div id="realRewardsList"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">📛 Unlockable Title Name Plates</h3>
+        <p style="color:var(--muted); font-size:0.9rem;">Unlock and equip custom banner plates displayed in your top HUD.</p>
+        <div id="nameplatesList"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">📜 Redeemed Rewards Log</h3>
+      <div id="redeemHistory" style="color:var(--muted); font-size:0.9rem;">No rewards redeemed yet. Complete quests to earn Gold!</div>
+    </div>
+  </section>
+
+  <!-- PET PREVIEW VIEW -->
+  <section id="view-pet" class="view">
+    <div class="card" style="text-align:center; padding:32px;">
+      <div style="font-size:2.5rem;">🐈🐕🐇🐤</div>
+      <h3>Cozy Pet Room & Custom SVG Graphics Coming in v5b!</h3>
+      <p style="max-width:520px; margin:10px auto; color:var(--muted);">
+        Your Gold and save progress from v5a will carry straight into v5b, where you can adopt a farm companion, equip hats & bandanas, and decorate their cozy room!
+      </p>
+    </div>
+  </section>
+</main>
+
+<!-- QUEST EDITOR MODAL -->
+<div class="modal-bg" id="questModal">
+  <div class="modal">
+    <h3 id="qModalTitle" style="margin-top:0;">Edit Quest</h3>
+    <input type="hidden" id="qEditId">
+    <div style="margin-bottom:8px;"><label>Zone</label><select id="qEditZone"></select></div>
+    <div style="margin-bottom:8px;"><label>Quest Title</label><input type="text" id="qEditTitle"></div>
+    <div style="margin-bottom:8px;"><label>Description</label><textarea id="qEditDesc" rows="2"></textarea></div>
+    <div style="margin-bottom:8px;"><label>Required Items / Tools</label><input type="text" id="qEditItems"></div>
+    <div class="grid-3" style="margin-bottom:8px;">
+      <div><label>XP</label><input type="number" id="qEditXp" value="50"></div>
+      <div><label>Gold</label><input type="number" id="qEditGold" value="25"></div>
+      <div><label>Est. Cost ($)</label><input type="number" id="qEditCost" value="0"></div>
+    </div>
+    <div style="margin-bottom:14px;"><label>Prerequisite Quest</label><select id="qEditPrereq"></select></div>
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button onclick="closeModal('questModal')">Cancel</button>
+      <button class="primary" onclick="saveQuestEdit()">Save Quest</button>
+    </div>
+  </div>
+</div>
+
+<!-- CUSTOM REWARD MODAL -->
+<div class="modal-bg" id="rewardModal">
+  <div class="modal">
+    <h3 style="margin-top:0;">Add Real-Life Reward</h3>
+    <div style="margin-bottom:8px;"><label>Reward Title</label><input type="text" id="rTitle" placeholder="e.g., Fancy Coffee & Pastry"></div>
+    <div style="margin-bottom:8px;"><label>Icon (Emoji)</label><input type="text" id="rIcon" value="🎉"></div>
+    <div style="margin-bottom:14px;"><label>Gold Cost</label><input type="number" id="rCost" value="150"></div>
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button onclick="closeModal('rewardModal')">Cancel</button>
+      <button class="primary" onclick="addCustomReward()">Add Reward</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const ZONES = [
+  { id: 'beds', name: 'Raised Beds & Main Plot', icon: '🥕', x: 52, y: 54 },
+  { id: 'paths', name: 'Gravel Pathways', icon: '🪨', x: 44, y: 45 },
+  { id: 'poly', name: 'Poly Tunnel', icon: '⛺', x: 64, y: 48 },
+  { id: 'coop', name: 'Chicken Coop', icon: '🐔', x: 54, y: 82 },
+  { id: 'fruit', name: 'Fruit Trees & Blueberries', icon: '🫐', x: 80, y: 24 },
+  { id: 'driveway', name: 'Driveway', icon: '🚗', x: 18, y: 45 },
+  { id: 'backyard', name: 'Backyard', icon: '🌳', x: 22, y: 78 }
+];
+
+const SEED_QUESTS = [
+  // Raised Beds (10)
+  ['rb1','beds','Stake Bed Footprints','Measure and mark out raised beds and main farming plot.','Tape measure, wooden stakes, string',25,15,10,''],
+  ['rb2','beds','Gather Carpentry Tools','Assemble drill, saw, level, and safety gear.','Drill, circular saw, level, gloves',25,15,0,'rb1'],
+  ['rb3','beds','Source Cedar & Hardware','Purchase rot-resistant boards and exterior screws.','2x12 cedar boards, 3-inch deck screws',40,20,180,'rb2'],
+  ['rb4','beds','Clear Sod & Level Ground','Remove turf from bed footprints and rake level.','Flat shovel, garden rake, tarp',60,30,0,'rb3'],
+  ['rb5','beds','Assemble Raised Bed Frames','Cut boards and fasten corner brackets squarely.','Cedar boards, corner brackets, drill',85,45,35,'rb4'],
+  ['rb6','beds','Line Bottoms with Cardboard','Lay overlapping cardboard and gopher wire at base.','Cardboard sheets, hardware cloth',45,25,25,'rb5'],
+  ['rb7','beds','Till Main Farming Bed','Loosen compacted soil in the large in-ground bed.','Broadfork or tiller, compost',80,40,40,'rb4'],
+  ['rb8','beds','Fill Beds with Mel’s Mix','Blend compost, peat/coir, and vermiculite into beds.','Bulk compost, peat moss, wheelbarrow',90,50,220,'rb6'],
+  ['rb9','beds','Install Drip Irrigation','Run 1/2-inch mainline and emitter tubing to beds.','Drip tubing, emitters, timer',75,40,65,'rb8'],
+  ['rb10','beds','Plant First Crop Wave','Transplant seedlings and mulch around stems.','Seedlings, seeds, straw mulch',100,60,45,'rb9'],
+
+  // Pathways (10)
+  ['pw1','paths','Map Wheelbarrow Turning Radii','Ensure all gravel paths are at least 36 inches wide.','Measuring tape, marking paint',25,15,10,''],
+  ['pw2','paths','Excavate 3-Inch Path Trench','Dig out grass roots along central pathway grid.','Spade, mattock, wheelbarrow',70,35,0,'pw1'],
+  ['pw3','paths','Tamp Subgrade Soil','Compact trench floor so gravel will not sink.','Hand tamper',50,25,35,'pw2'],
+  ['pw4','paths','Install Steel or Timber Edging','Anchor crisp borders along beds and paths.','Landscape edging, stakes, mallet',75,40,95,'pw3'],
+  ['pw5','paths','Roll Out Woven Geotextile','Lay heavy-duty permeable weed barrier fabric.','Woven landscape fabric, staples',45,25,45,'pw4'],
+  ['pw6','paths','Order Crushed Gravel Delivery','Calculate tonnage and schedule driveway drop.','Calculator, tarp for drop zone',35,20,240,'pw5'],
+  ['pw7','paths','Spread Base Gravel Layer','Haul and rake 2 inches of angular crushed stone.','Wheelbarrow, bow rake, shovel',95,50,0,'pw6'],
+  ['pw8','paths','Compact & Mist Gravel','Plate-compact or tamp wet gravel for lock-in.','Tamper, garden hose',65,35,0,'pw7'],
+  ['pw9','paths','Set Flat Stepping Stones','Nestle large pavers at high-traffic intersections.','Flagstone pavers, rubber mallet',70,40,70,'pw8'],
+  ['pw10','paths','Final Edge Dress & Sweep','Top-dress low spots and sweep stray stones clean.','Push broom, rake',50,30,0,'pw9'],
+
+  // Poly Tunnel (10)
+  ['pt1','poly','Verify Sun & Wind Orientation','Check shadow cast from trees and prevailing wind.','Compass app, stakes',25,15,0,''],
+  ['pt2','poly','Level Poly Tunnel Pad','Grade footprint flat and square diagonals.','String line, line level, shovel',65,35,0,'pt1'],
+  ['pt3','poly','Order Poly Tunnel Kit','Select hoop house frame, UV film, and wiggle wire.','Poly tunnel kit',40,20,650,'pt2'],
+  ['pt4','poly','Drive Ground Anchor Stakes','Pound foundation pipes plumb along both sides.','Sledgehammer, post level',80,40,0,'pt3'],
+  ['pt5','poly','Assemble & Raise Steel Hoops','Connect bows and purlins onto ground posts.','Wrenches, stepladder, helper',100,55,0,'pt4'],
+  ['pt6','poly','Attach Baseboards & Hip Boards','Mount treated lumber rails for film attachment.','2x6 treated boards, carriage bolts',75,40,85,'pt5'],
+  ['pt7','poly','Frame Hinged End-Wall Doors','Build front and rear wooden door frames.','2x4 lumber, hinges, latch',90,45,70,'pt6'],
+  ['pt8','poly','Pull & Lock UV Poly Film','Drape greenhouse plastic on a calm morning and lock.','UV poly film, wiggle wire channel',110,60,0,'pt7'],
+  ['pt9','poly','Install Roll-Up Side Ventilation','Mount hand-crank side curtains for summer cooling.','Roll-up crank kit, anti-billow rope',80,45,55,'pt8'],
+  ['pt10','poly','Set Up Interior Potting Benches','Build staging shelves and interior misting line.','Wire shelves, misting kit',70,40,90,'pt9'],
+
+  // Chicken Coop (10)
+  ['cc1','coop','Finalize Coop & Run Blueprint','Confirm 4 sq ft/bird inside and 10 sq ft/bird run.','Graph paper, tape measure',25,15,0,''],
+  ['cc2','coop','Level Concrete Deck Blocks','Set pier blocks on compacted gravel pads.','Deck blocks, torpedo level, gravel',60,30,45,'cc1'],
+  ['cc3','coop','Frame Pressure-Treated Floor','Build rot-resistant floor joists and plywood subfloor.','2x4 lumber, 3/4 plywood, vinyl scrap',85,45,110,'cc2'],
+  ['cc4','coop','Frame Coop Walls & Pop Door','Construct stud walls with ventilation eaves.','2x4s, siding panels, drill',95,50,160,'cc3'],
+  ['cc5','coop','Install Weatherproof Sloped Roof','Sheathe roof and add corrugated metal panels.','Metal roofing panels, foam closures',90,45,95,'cc4'],
+  ['cc6','coop','Build External Nesting Boxes','Add hinged lid boxes for easy egg collection.','Plywood, piano hinge, latch',75,40,40,'cc5'],
+  ['cc7','coop','Mount Removable Roosting Bars','Install wide 2x4 roosts higher than nesting boxes.','2x4 cedar, brackets',45,25,15,'cc6'],
+  ['cc8','coop','Frame Walk-In Predator Run','Attach covered run framing to coop structure.','2x4s, structural screws',85,45,120,'cc5'],
+  ['cc9','coop','Wrap 1/2-Inch Hardware Cloth','Staple and screw welded wire plus 18-in dig apron.','1/2-in hardware cloth, fender washers',110,60,145,'cc8'],
+  ['cc10','coop','Add Feeder, Waterer & Bedding','Fill hemp/pine shavings and welcome the flock!','Hanging feeder, heated waterer, bedding',80,50,65,'cc9'],
+
+  // Fruit Trees & Blueberries (10)
+  ['fb1','fruit','Test Soil pH for Blueberries','Verify acidic pH (4.5–5.5) in top-right orchard zone.','Soil pH test kit',30,15,18,''],
+  ['fb2','fruit','Map Pollinator Pairs & Spacing','Space semi-dwarf fruit trees 12–15 ft apart.','Stakes, measuring tape',35,20,0,'fb1'],
+  ['fb3','fruit','Order Bare-Root Trees & Bushes','Select chill-hour matched varieties + 2 blueberry types.','Fruit trees, blueberry bushes',45,25,210,'fb2'],
+  ['fb4','fruit','Dig & Amend Acidic Blueberry Bed','Mix sphagnum peat moss and pine bark fines into trench.','Peat moss, pine fines, sulfur',85,45,75,'fb3'],
+  ['fb5','fruit','Excavate Wide Fruit Tree Basins','Dig saucer-shaped holes twice as wide as root balls.','Round-point shovel, pickaxe',75,40,0,'fb3'],
+  ['fb6','fruit','Plant Fruit Trees at Graft Flare','Set root flare above grade and backfill native soil.','Trees, wooden stakes, tree ties',95,50,25,'fb5'],
+  ['fb7','fruit','Plant & Mulch Blueberry Bushes','Set bushes and top with 4 inches of pine needle mulch.','Blueberry plants, pine bark mulch',80,45,30,'fb4'],
+  ['fb8','fruit','Install Trunk Guards & Deer Fence','Protect young bark from rabbits, voles, and deer.','Spiral tree guards, deer netting',60,30,45,'fb6'],
+  ['fb9','fruit','Run Orchard Micro-Bubbler Line','Connect dedicated zone tubing with adjustable bubblers.','1/2-in poly line, micro-bubblers',75,40,55,'fb7'],
+  ['fb10','fruit','Prune Structural Scaffold Limbs','Make clean central-leader or open-center pruning cuts.','Bypass pruners, rubbing alcohol',65,40,25,'fb8'],
+
+  // Driveway (10)
+  ['dw1','driveway','Measure Parking Pad & Turnout','Mark driveway edges and vehicle clearance on left side.','Tape measure, string line, stakes',25,15,0,''],
+  ['dw2','driveway','Cut Side Drainage Swale','Grade slight crown and side trench so rainwater sheds.','Spade, laser/line level',75,40,0,'dw1'],
+  ['dw3','driveway','Install Heavy Timber/Concrete Curbs','Anchor driveway border beams to contain stone.','6x6 timbers, rebar spikes, sledge',85,45,115,'dw2'],
+  ['dw4','driveway','Lay Woven Stabilization Geotextile','Roll out commercial road fabric over clay subgrade.','Heavy geotextile roll, pins',55,30,85,'dw3'],
+  ['dw5','driveway','Order #57 Base & Crusher Run','Schedule dump truck deliveries for base and top layers.','Calculator',35,20,420,'dw4'],
+  ['dw6','driveway','Spread 4-Inch #57 Base Stone','Grade coarse aggregate evenly across driveway.','Tractor/loader or rake & shovel',100,55,0,'dw5'],
+  ['dw7','driveway','Compact Base Layer','Run vibratory plate compactor over damp base stone.','Plate compactor rental',85,45,75,'dw6'],
+  ['dw8','driveway','Top-Dress with Crusher Run Fines','Spread 2 inches of locking driveway gravel.','Landscape rake, shovel',90,50,0,'dw7'],
+  ['dw9','driveway','Final Compaction & Crown Check','Compact top layer smooth and verify water runoff.','Plate compactor, garden hose',75,40,0,'dw8'],
+  ['dw10','driveway','Mount Solar Path Lights & Wheel Stops','Install entry markers and parking stops.','Solar bollard lights, rubber stops',55,35,65,'dw9'],
+
+  // Backyard (10)
+  ['by1','backyard','Inspect & Repair Perimeter Fence','Walk bottom-left fence border and fix loose posts/pickets.','Exterior screws, replacement pickets',60,30,45,''],
+  ['by2','backyard','Clear Brush, Rocks & Roots','Rake out debris and level tripping hazards.','Bow rake, loppers, yard bags',55,30,15,'by1'],
+  ['by3','backyard','Install Backyard Hose Bib Splitter','Add multi-way brass manifold for easy lawn/garden reach.','4-way brass splitter, extra hose',35,20,40,'by1'],
+  ['by4','backyard','Aerate & Top-Dress Lawn Zone','Core-aerate compacted turf and spread compost thin.','Core aerator, compost spreader',80,40,65,'by2'],
+  ['by5','backyard','Overseed & Starter-Fertilize Turf','Broadcast shade/sun grass blend and keep moist.','Grass seed, broadcast spreader',65,35,55,'by4'],
+  ['by6','backyard','Carve Mulched Fence Border Beds','Edge perennial flower beds along the fence line.','Half-moon edger, hardwood mulch',75,40,60,'by2'],
+  ['by7','backyard','Plant Pollinator & Native Perennials','Add bee-friendly blooms to boost garden pollination.','Lavender, coneflower, salvia',70,40,75,'by6'],
+  ['by8','backyard','Build Gravel Firepit / Seating Pad','Excavate and fill a cozy 10-ft circular hangout pad.','Paver base, retaining blocks, gravel',105,60,180,'by2'],
+  ['by9','backyard','Hang Overhead Bistro String Lights','Set 4x4 planter posts and string warm outdoor lights.','4x4 posts, guide wire, LED string lights',80,45,85,'by8'],
+  ['by10','backyard','Set Up Outdoor Chairs & Hammock','Assemble seating area and enjoy the finished yard!','Adirondack chairs or hammock stand',60,40,120,'by9']
+];
+
+const DEFAULT_REWARDS = [
+  { id: 'rw1', title: 'Favorite Takeout Night (Zero Cooking)', icon: '🥡', cost: 250 },
+  { id: 'rw2', title: 'New Cozy Video Game or DLC', icon: '🎮', cost: 500 },
+  { id: 'rw3', title: 'Special Date Night Out', icon: '🍷', cost: 600 },
+  { id: 'rw4', title: 'Splurge on a Rare Plant / Seed Pack', icon: '🌺', cost: 200 },
+  { id: 'rw5', title: 'Guilt-Free Lazy Sunday Morning', icon: '☕', cost: 150 }
+];
+
+const NAMEPLATES = [
+  { id: 'np-sprout', title: '🌱 Sprout Homesteader', cost: 0, desc: 'Starter title for every new homesteader.' },
+  { id: 'np-golden', title: '🌻 Sunlit Cultivator', cost: 150, desc: 'Warm golden banner for dedicated growers.' },
+  { id: 'np-forest', title: '🌲 Woodland Architect', cost: 250, desc: 'Deep emerald banner for master builders.' },
+  { id: 'np-royal', title: '🔮 Stardrop Visionary', cost: 400, desc: 'Mystic twilight banner shimmering with stardust.' },
+  { id: 'np-master', title: '👑 Grand Homestead Legend', cost: 750, desc: 'Prestigious crimson & gold title banner.' }
+];
+
+const STORAGE_KEY = 'homestead_quest_hub_v5a';
+
+function buildDefaultState() {
+  return {
+    gold: 100,
+    mapDataUrl: '',
+    dragMode: false,
+    zonePos: Object.fromEntries(ZONES.map(z => [z.id, { x: z.x, y: z.y }])),
+    quests: SEED_QUESTS.map(q => ({
+      id: q[0], zone: q[1], title: q[2], desc: q[3], items: q[4],
+      xp: q[5], gold: q[6], estCost: q[7], actualCost: 0, prereq: q[8], done: false
+    })),
+    rewards: DEFAULT_REWARDS,
+    redeemed: [],
+    unlockedPlates: ['np-sprout'],
+    equippedPlate: 'np-sprout'
+  };
+}
+
+let state = loadState();
+
+function loadState() {
+  const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('homestead_quest_hub_v4') || localStorage.getItem('homestead_quest_hub_v3') || localStorage.getItem('homestead_quest_hub_v2');
+  const base = buildDefaultState();
+  if (!raw) return base;
+  try {
+    const parsed = JSON.parse(raw);
+    const merged = { ...base, ...parsed };
+    // Ensure all 70 seed quests exist if migrating from v2/v3
+    const existingIds = new Set((merged.quests || []).map(q => q.id));
+    base.quests.forEach(sq => { if (!existingIds.has(sq.id)) merged.quests.push(sq); });
+    if (!merged.rewards) merged.rewards = base.rewards;
+    if (!merged.redeemed) merged.redeemed = [];
+    if (!merged.unlockedPlates) merged.unlockedPlates = ['np-sprout'];
+    if (!merged.equippedPlate) merged.equippedPlate = 'np-sprout';
+    return merged;
+  } catch (e) { return base; }
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  renderAll();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.innerHTML = msg;
+  t.style.display = 'block';
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3800);
+}
+
+function switchView(viewId, btn) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + viewId).classList.add('active');
+  document.querySelectorAll('.nav-tabs button').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+}
+
+function getLevelInfo() {
+  const totalXp = state.quests.filter(q => q.done).reduce((s, q) => s + Number(q.xp || 0), 0);
+  let level = 1, rem = totalXp, req = 250;
+  while (rem >= req) { rem -= req; level++; req = Math.round(req * 1.2); }
+  return { level, rem, req, totalXp };
+}
+
+function renderHud() {
+  const { level, rem, req } = getLevelInfo();
+  document.getElementById('hudLevel').textContent = level;
+  document.getElementById('hudXp').textContent = rem;
+  document.getElementById('hudNextXp').textContent = req;
+  document.getElementById('xpBar').style.width = Math.min(100, Math.round((rem / req) * 100)) + '%';
+  document.getElementById('hudGold').textContent = state.gold;
+
+  const doneZones = ZONES.filter(z => {
+    const zq = state.quests.filter(q => q.zone === z.id);
+    return zq.length > 0 && zq.every(q => q.done);
+  }).length;
+  document.getElementById('hudZones').textContent = doneZones;
+
+  const est = state.quests.reduce((s, q) => s + Number(q.estCost || 0), 0);
+  const spent = state.quests.reduce((s, q) => s + Number(q.actualCost || 0), 0);
+  document.getElementById('hudEst').textContent = est;
+  document.getElementById('hudSpent').textContent = spent;
+
+  const plate = NAMEPLATES.find(p => p.id === state.equippedPlate) || NAMEPLATES[0];
+  const npEl = document.getElementById('activeNameplate');
+  npEl.className = 'nameplate ' + plate.id;
+  npEl.textContent = plate.title;
+}
+
+function renderMap() {
+  const img = document.getElementById('mapImg');
+  const ph = document.getElementById('mapPlaceholder');
+  if (state.mapDataUrl) {
+    img.src = state.mapDataUrl;
+    img.style.display = 'block';
+    ph.style.display = 'none';
+  }
+  const allDone = ZONES.every(z => {
+    const zq = state.quests.filter(q => q.zone === z.id);
+    return zq.length > 0 && zq.every(q => q.done);
+  });
+  img.classList.toggle('all-done', allDone);
+
+  const pinsLayer = document.getElementById('pinsLayer');
+  const cardsEl = document.getElementById('zoneCards');
+  pinsLayer.innerHTML = '';
+  cardsEl.innerHTML = '';
+
+  ZONES.forEach(z => {
+    const zq = state.quests.filter(q => q.zone === z.id);
+    const doneCount = zq.filter(q => q.done).length;
+    const isDone = zq.length > 0 && doneCount === zq.length;
+    const pos = state.zonePos[z.id] || { x: z.x, y: z.y };
+
+    const pin = document.createElement('div');
+    pin.className = 'zone-pin' + (isDone ? ' done' : '');
+    pin.style.left = pos.x + '%';
+    pin.style.top = pos.y + '%';
+    pin.textContent = `${z.icon} ${z.name} (${doneCount}/${zq.length})`;
+    pin.onclick = () => {
+      if (state.dragMode) return;
+      document.getElementById('zoneFilter').value = z.id;
+      switchView('quests', document.querySelectorAll('.nav-tabs button')[1]);
+      renderQuests();
+    };
+    if (state.dragMode) {
+      pin.style.cursor = 'move';
+      pin.onmousedown = (e) => startDrag(e, z.id);
+    }
+    pinsLayer.appendChild(pin);
+
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.style.marginBottom = '0';
+    card.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong>${z.icon} ${z.name}</strong>
+        <span class="badge ${isDone ? 'b-xp' : 'b-gold'}">${isDone ? '✨ Unlocked' : doneCount + '/' + zq.length}</span>
+      </div>
+      <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:0.85rem; color:var(--muted);">Est: $${zq.reduce((s,q)=>s+Number(q.estCost||0),0)}</span>
+        <button onclick="openZoneQuests('${z.id}')">Open Quests →</button>
+      </div>
+    `;
+    cardsEl.appendChild(card);
+  });
+}
+
+function openZoneQuests(zoneId) {
+  document.getElementById('zoneFilter').value = zoneId;
+  switchView('quests', document.querySelectorAll('.nav-tabs button')[1]);
+  renderQuests();
+}
+
+function toggleDragMode() {
+  state.dragMode = !state.dragMode;
+  document.getElementById('dragToggleBtn').textContent = `📍 Adjust Pin Positions: ${state.dragMode ? 'ON (Drag Pins)' : 'OFF'}`;
+  renderMap();
+}
+
+function startDrag(e, zoneId) {
+  e.preventDefault();
+  const box = document.getElementById('mapContainer').getBoundingClientRect();
+  function onMove(ev) {
+    const x = Math.max(5, Math.min(95, ((ev.clientX - box.left) / box.width) * 100));
+    const y = Math.max(5, Math.min(95, ((ev.clientY - box.top) / box.height) * 100));
+    state.zonePos[zoneId] = { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 };
+    renderMap();
+  }
+  function onUp() {
+    window.removeEventListener('mousemove', onMove);
+    window.removeEventListener('mouseup', onUp);
+    saveState();
+  }
+  window.addEventListener('mousemove', onMove);
+  window.addEventListener('mouseup', onUp);
+}
+
+function loadMapImage(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => { state.mapDataUrl = reader.result; saveState(); showToast('🗺️ Map layout saved!'); };
+  reader.readAsDataURL(file);
+}
+
+function isQuestLocked(q) {
+  if (!q.prereq) return false;
+  const parent = state.quests.find(item => item.id === q.prereq);
+  return parent ? !parent.done : false;
+}
+
+function renderQuests() {
+  const zf = document.getElementById('zoneFilter').value;
+  const sf = document.getElementById('statusFilter').value;
+  const list = document.getElementById('questList');
+  list.innerHTML = '';
+
+  const filtered = state.quests.filter(q => {
+    if (zf !== 'all' && q.zone !== zf) return false;
+    const locked = isQuestLocked(q);
+    if (sf === 'done' && !q.done) return false;
+    if (sf === 'locked' && !locked) return false;
+    if (sf === 'avail' && (q.done || locked)) return false;
+    return true;
+  });
+
+  if (!filtered.length) {
+    list.innerHTML = '<div class="card">No quests match this filter.</div>';
+    return;
+  }
+
+  filtered.forEach(q => {
+    const locked = isQuestLocked(q);
+    const zObj = ZONES.find(z => z.id === q.zone);
+    const parent = q.prereq ? state.quests.find(p => p.id === q.prereq) : null;
+
+    const div = document.createElement('div');
+    div.className = 'quest-item' + (q.done ? ' completed' : '') + (locked ? ' locked' : '');
+    div.innerHTML = `
+      <div>
+        <div style="font-size:0.8rem; color:var(--muted); font-weight:700;">${zObj ? zObj.icon + ' ' + zObj.name : ''}</div>
+        <div style="font-size:1.05rem; font-weight:800; margin:2px 0;">${q.done ? '✅ ' : (locked ? '🔒 ' : '⚔️ ')}${q.title}</div>
+        <div style="font-size:0.9rem; margin-bottom:6px;">${q.desc}</div>
+        <div style="font-size:0.83rem; color:var(--muted); margin-bottom:6px;"><strong>Items:</strong> ${q.items || 'None'}</div>
+        <div>
+          <span class="badge b-xp">+${q.xp} XP</span>
+          <span class="badge b-gold">+${q.gold} Gold</span>
+          <span class="badge b-cost">Est: $${q.estCost || 0}</span>
+          ${parent ? `<span class="badge b-lock">Requires: ${parent.title}</span>` : ''}
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:6px; min-width:115px;">
+        <button class="${q.done ? '' : 'primary'}" ${locked ? 'disabled' : ''} onclick="toggleQuest('${q.id}')">
+          ${q.done ? 'Undo' : (locked ? 'Locked' : 'Complete')}
+        </button>
+        <button onclick="openQuestModal('${q.id}')">✏️ Edit</button>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function toggleQuest(id) {
+  const q = state.quests.find(item => item.id === id);
+  if (!q || isQuestLocked(q)) return;
+  const oldLvl = getLevelInfo().level;
+  q.done = !q.done;
+  if (q.done) {
+    state.gold += Number(q.gold || 0);
+    const newLvl = getLevelInfo().level;
+    const zq = state.quests.filter(item => item.zone === q.zone);
+    if (zq.every(item => item.done)) {
+      const zName = ZONES.find(z => z.id === q.zone)?.name || 'Zone';
+      showToast(`🎉 <strong>${zName} Complete!</strong> Zone unlocked on your map!`);
+    } else if (newLvl > oldLvl) {
+      showToast(`⭐ <strong>Level Up!</strong> You reached Level ${newLvl}!`);
+    } else {
+      showToast(`✅ Completed <em>${q.title}</em> (+${q.xp} XP, +${q.gold} Gold)`);
+    }
+  } else {
+    state.gold = Math.max(0, state.gold - Number(q.gold || 0));
+  }
+  saveState();
+}
+
+function renderBudget() {
+  const tbody = document.getElementById('budgetTable');
+  tbody.innerHTML = '';
+  state.quests.forEach(q => {
+    const zObj = ZONES.find(z => z.id === q.zone);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${zObj ? zObj.icon : ''} ${zObj ? zObj.name : q.zone}</td>
+      <td><strong>${q.title}</strong></td>
+      <td style="font-size:0.84rem; color:var(--muted);">${q.items || '-'}</td>
+      <td>$${q.estCost || 0}</td>
+      <td style="width:110px;"><input type="number" value="${q.actualCost || 0}" onchange="updateActualCost('${q.id}', this.value)"></td>
+      <td>${q.done ? '✅ Done' : '⏳ Pending'}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function updateActualCost(id, val) {
+  const q = state.quests.find(item => item.id === id);
+  if (q) { q.actualCost = Number(val || 0); saveState(); }
+}
+
+function renderRewards() {
+  const rList = document.getElementById('realRewardsList');
+  rList.innerHTML = '';
+  state.rewards.forEach(r => {
+    const canBuy = state.gold >= r.cost;
+    const div = document.createElement('div');
+    div.className = 'quest-item';
+    div.innerHTML = `
+      <div>
+        <div style="font-weight:800; font-size:1rem;">${r.icon} ${r.title}</div>
+        <span class="badge b-gold">🪙 ${r.cost} Gold</span>
+      </div>
+      <button class="gold-btn" ${canBuy ? '' : 'disabled'} onclick="redeemReward('${r.id}')">Redeem</button>
+    `;
+    rList.appendChild(div);
+  });
+
+  const npList = document.getElementById('nameplatesList');
+  npList.innerHTML = '';
+  NAMEPLATES.forEach(np => {
+    const unlocked = state.unlockedPlates.includes(np.id);
+    const equipped = state.equippedPlate === np.id;
+    const div = document.createElement('div');
+    div.className = 'quest-item';
+    div.innerHTML = `
+      <div>
+        <div class="nameplate ${np.id}" style="margin-bottom:5px;">${np.title}</div>
+        <div style="font-size:0.84rem; color:var(--muted);">${np.desc}</div>
+      </div>
+      <div>
+        ${equipped ? '<span class="badge b-xp">Equipped</span>' :
+          unlocked ? `<button class="primary" onclick="equipPlate('${np.id}')">Equip</button>` :
+          `<button class="gold-btn" ${state.gold >= np.cost ? '' : 'disabled'} onclick="buyPlate('${np.id}')">🪙 ${np.cost}</button>`}
+      </div>
+    `;
+    npList.appendChild(div);
+  });
+
+  const hist = document.getElementById('redeemHistory');
+  if (!state.redeemed.length) {
+    hist.textContent = 'No rewards redeemed yet. Complete quests to earn Gold!';
+  } else {
+    hist.innerHTML = state.redeemed.map(item => `<div>• <strong>${item.title}</strong> (${item.date})</div>`).join('');
+  }
+}
+
+function redeemReward(id) {
+  const r = state.rewards.find(item => item.id === id);
+  if (!r || state.gold < r.cost) return;
+  state.gold -= r.cost;
+  state.redeemed.unshift({ title: `${r.icon} ${r.title}`, date: new Date().toLocaleDateString() });
+  showToast(`🎁 Redeemed: <strong>${r.title}</strong>! Enjoy!`);
+  saveState();
+}
+
+function buyPlate(id) {
+  const np = NAMEPLATES.find(item => item.id === id);
+  if (!np || state.gold < np.cost) return;
+  state.gold -= np.cost;
+  state.unlockedPlates.push(id);
+  state.equippedPlate = id;
+  showToast(`📛 Unlocked & Equipped <strong>${np.title}</strong>!`);
+  saveState();
+}
+
+function equipPlate(id) {
+  state.equippedPlate = id;
+  saveState();
+}
+
+function openRewardModal() { document.getElementById('rewardModal').classList.add('open'); }
+function addCustomReward() {
+  const title = document.getElementById('rTitle').value.trim();
+  const icon = document.getElementById('rIcon').value.trim() || '🎁';
+  const cost = Number(document.getElementById('rCost').value || 100);
+  if (!title) return;
+  state.rewards.push({ id: 'rw_' + Date.now(), title, icon, cost });
+  document.getElementById('rTitle').value = '';
+  closeModal('rewardModal');
+  saveState();
+}
+
+function openQuestModal(id) {
+  const q = id ? state.quests.find(item => item.id === id) : null;
+  document.getElementById('qModalTitle').textContent = q ? 'Edit Quest' : 'Add New Quest';
+  document.getElementById('qEditId').value = q ? q.id : '';
+  document.getElementById('qEditZone').value = q ? q.zone : ZONES[0].id;
+  document.getElementById('qEditTitle').value = q ? q.title : '';
+  document.getElementById('qEditDesc').value = q ? q.desc : '';
+  document.getElementById('qEditItems').value = q ? q.items : '';
+  document.getElementById('qEditXp').value = q ? q.xp : 50;
+  document.getElementById('qEditGold').value = q ? q.gold : 25;
+  document.getElementById('qEditCost').value = q ? q.estCost : 0;
+
+  const preSel = document.getElementById('qEditPrereq');
+  preSel.innerHTML = '<option value="">None (Unlocked immediately)</option>' +
+    state.quests.filter(item => item.id !== id).map(item => `<option value="${item.id}">${item.title}</option>`).join('');
+  preSel.value = q ? (q.prereq || '') : '';
+  document.getElementById('questModal').classList.add('open');
+}
+
+function saveQuestEdit() {
+  const id = document.getElementById('qEditId').value;
+  const data = {
+    zone: document.getElementById('qEditZone').value,
+    title: document.getElementById('qEditTitle').value.trim() || 'Untitled Quest',
+    desc: document.getElementById('qEditDesc').value.trim(),
+    items: document.getElementById('qEditItems').value.trim(),
+    xp: Number(document.getElementById('qEditXp').value || 50),
+    gold: Number(document.getElementById('qEditGold').value || 25),
+    estCost: Number(document.getElementById('qEditCost').value || 0),
+    prereq: document.getElementById('qEditPrereq').value
+  };
+  if (id) {
+    const q = state.quests.find(item => item.id === id);
+    Object.assign(q, data);
+  } else {
+    state.quests.push({ id: 'cq_' + Date.now(), ...data, actualCost: 0, done: false });
+  }
+  closeModal('questModal');
+  saveState();
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function exportSave() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'homestead_save.json';
+  a.click();
+}
+
+function importSave(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      state = { ...buildDefaultState(), ...parsed };
+      saveState();
+      showToast('📂 Save file loaded!');
+    } catch (err) { alert('Invalid save JSON file.'); }
+  };
+  reader.readAsText(file);
+}
+
+function initDropdowns() {
+  const zFilter = document.getElementById('zoneFilter');
+  const qEditZone = document.getElementById('qEditZone');
+  zFilter.innerHTML = '<option value="all">All 7 Zones</option>' + ZONES.map(z => `<option value="${z.id}">${z.icon} ${z.name}</option>`).join('');
+  qEditZone.innerHTML = ZONES.map(z => `<option value="${z.id}">${z.icon} ${z.name}</option>`).join('');
+}
+
+function renderAll() {
+  renderHud();
+  renderMap();
+  renderQuests();
+  renderBudget();
+  renderRewards();
+}
+
+initDropdowns();
+renderAll();
+</script>
+</body>
+</html>
