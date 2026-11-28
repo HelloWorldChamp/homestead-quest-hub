@@ -3,551 +3,871 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Homestead Quest Hub v5b — Cozy Pet & Boutique Hub</title>
+<title>Homestead Pet Sanctuary & Boutique — Pixel Edition</title>
 <style>
   :root {
-    --bg: #f6eedc;
-    --panel: #fffaf0;
-    --border: #8b5a2b;
-    --accent: #d97724;
-    --accent-dark: #a85212;
-    --green: #4c8c4a;
-    --text: #3d2616;
-    --muted: #7a5c43;
-    --gold: #e6a817;
+    --bg: #f6ebd9;
+    --card: #fffaf0;
+    --wood-dark: #4e342e;
+    --wood-mid: #6d4c41;
+    --gold: #d4a359;
+    --gold-bright: #ffb300;
+    --green: #558b2f;
+    --green-dark: #33691e;
+    --text: #3e2723;
+    --muted: #795548;
   }
-  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-  body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
-  .container { max-width: 1120px; margin: 0 auto; }
-  .hud {
-    background: linear-gradient(135deg, #5c3a21, #3d2616);
-    color: #fff8e7; border: 3px solid var(--gold); border-radius: 14px;
-    padding: 14px 20px; display: flex; flex-wrap: wrap; align-items: center;
-    justify-content: space-between; gap: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding-bottom: 90px;
   }
-  .hud h1 { margin: 0; font-size: 1.35rem; color: #ffd966; }
-  .badge {
-    background: rgba(255,255,255,0.14); border: 1px solid rgba(255,217,102,0.5);
-    padding: 5px 12px; border-radius: 20px; font-weight: 700; font-size: 0.9rem;
+  header {
+    background: linear-gradient(135deg, #4e342e, #6d4c41);
+    color: #fff8e7;
+    padding: 14px 20px;
+    border-bottom: 4px solid var(--gold);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
   }
-  .nav-bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand h1 { font-size: 1.25rem; letter-spacing: 0.4px; }
+  .hud-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .pill {
+    background: rgba(0,0,0,0.28);
+    border: 2px solid var(--gold);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
   .btn {
-    background: var(--accent); color: #fff; border: 2px solid var(--border);
-    padding: 8px 14px; border-radius: 10px; font-weight: 700; cursor: pointer;
-    text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
-    font-size: 0.9rem; transition: 0.15s;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.85rem;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.1s ease, filter 0.15s ease;
   }
-  .btn:hover { background: var(--accent-dark); transform: translateY(-1px); }
-  .btn-secondary { background: #e8d8be; color: var(--text); }
-  .btn-secondary:hover { background: #dcc5a1; }
-  .btn-green { background: var(--green); border-color: #2e592d; }
-  .btn-green:hover { background: #3b7039; }
-  .grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; }
-  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  .btn:hover { filter: brightness(1.07); transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .btn-secondary { background: #fff8e7; color: var(--wood-dark); border: 2px solid var(--gold); }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-gold { background: var(--gold-bright); color: #3e2723; }
+  .btn-muted { background: #d7ccc8; color: #5d4037; }
+
+  .container {
+    max-width: 1120px;
+    margin: 18px auto;
+    padding: 0 16px;
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 18px;
+  }
+  @media (max-width: 860px) {
+    .container { grid-template-columns: 1fr; }
+  }
+
   .card {
-    background: var(--panel); border: 3px solid var(--border); border-radius: 14px;
-    padding: 16px; box-shadow: 0 3px 8px rgba(61,38,22,0.08);
+    background: var(--card);
+    border: 3px solid var(--gold);
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 4px 12px rgba(62,39,35,0.1);
   }
-  .card h2 { margin: 0 0 10px; font-size: 1.15rem; border-bottom: 2px dashed #d6c3a5; padding-bottom: 6px; }
-  .stage {
-    position: relative; width: 100%; height: 330px; border-radius: 12px;
-    border: 3px solid var(--border); overflow: hidden;
-    background: linear-gradient(180deg, #fce8c3 0%, #f3d29b 68%, #b87b4b 68%, #9c6234 100%);
+  .card h2 {
+    font-size: 1.08rem;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px dashed #e0c9a6;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
   }
-  .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
-  .tab {
-    flex: 1; padding: 8px; border-radius: 8px; border: 2px solid var(--border);
-    background: #efe2ca; font-weight: 700; cursor: pointer; text-align: center;
+
+  /* PIXEL ROOM STAGE */
+  .room-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border: 4px solid var(--wood-dark);
+    border-radius: 12px;
+    overflow: hidden;
+    background: #d7b892;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    box-shadow: inset 0 0 24px rgba(62,39,35,0.22);
   }
-  .tab.active { background: var(--accent); color: #fff; }
-  .shop-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 10px; max-height: 410px; overflow-y: auto; padding-right: 4px; }
-  .item {
-    background: #fff; border: 2px solid #cbb18b; border-radius: 10px; padding: 10px;
-    display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+  .room-stage svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    shape-rendering: crispEdges;
   }
-  .item.owned { border-color: var(--green); background: #f3faf2; }
-  .item-title { font-weight: 700; font-size: 0.92rem; }
-  .rarity { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; padding: 2px 6px; border-radius: 6px; display: inline-block; width: fit-content; }
-  .r-common { background: #e5e7eb; color: #374151; }
-  .r-rare { background: #dbeafe; color: #1d4ed8; }
-  .r-mythic { background: #fef3c7; color: #b45309; }
-  .pet-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
-  input[type="text"] {
-    padding: 7px 10px; border: 2px solid var(--border); border-radius: 8px;
-    font-weight: 600; background: #fff; color: var(--text);
-  }
-  .heart-float {
-    position: absolute; font-size: 1.5rem; animation: floatUp 1.1s ease-out forwards; pointer-events: none;
-  }
-  @keyframes floatUp {
-    0% { opacity: 1; transform: translateY(0) scale(0.8); }
-    100% { opacity: 0; transform: translateY(-75px) scale(1.3); }
-  }
-  @keyframes bob {
+  @keyframes pixelHop {
     0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-5px); }
+    50% { transform: translateY(-4px); }
   }
-  .pet-bob { animation: bob 2.4s ease-in-out infinite; transform-origin: center bottom; }
-  .toast {
-    position: fixed; bottom: 18px; right: 18px; background: #3d2616; color: #ffd966;
-    border: 2px solid var(--gold); padding: 10px 16px; border-radius: 10px;
-    font-weight: 700; opacity: 0; transition: 0.25s; pointer-events: none; z-index: 99;
+  .pet-bob {
+    animation: pixelHop 1.1s steps(2, end) infinite;
   }
-  .toast.show { opacity: 1; }
+  @keyframes heartFloat {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-38px) scale(1.25); }
+  }
+  .float-heart {
+    position: absolute;
+    font-size: 22px;
+    pointer-events: none;
+    animation: heartFloat 1s ease-out forwards;
+    z-index: 20;
+  }
+
+  .pet-controls {
+    margin-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .pet-controls input {
+    flex: 1;
+    min-width: 140px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 2px solid var(--gold);
+    background: #fff;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 9px 10px;
+    border-radius: 9px;
+    border: 2px solid var(--gold);
+    background: #efe2cd;
+    color: var(--wood-dark);
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.88rem;
+  }
+  .tab-btn.active {
+    background: var(--wood-dark);
+    color: #fff8e7;
+    border-color: var(--wood-dark);
+  }
+
+  .grid-items {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+    gap: 10px;
+    max-height: 510px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .item-card {
+    border: 2px solid #dec39c;
+    border-radius: 10px;
+    padding: 10px;
+    background: #fffdf8;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+    text-align: center;
+  }
+  .item-card.equipped {
+    border-color: var(--green);
+    background: #f1f8e9;
+  }
+  .rarity {
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 999px;
+    align-self: center;
+  }
+  .r-common { background: #e0e0e0; color: #424242; }
+  .r-rare { background: #bbdefb; color: #0d47a1; }
+  .r-mythic { background: #f3e5f5; color: #6a1b9a; }
+
+  .preview-box {
+    width: 64px;
+    height: 64px;
+    margin: 2px auto;
+    background: #f5e6cc;
+    border: 2px solid #e0c9a6;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .preview-box svg {
+    width: 54px;
+    height: 54px;
+    shape-rendering: crispEdges;
+  }
+  .item-title { font-weight: 800; font-size: 0.88rem; }
+  .item-desc { font-size: 0.75rem; color: var(--muted); line-height: 1.25; }
 </style>
 </head>
 <body>
-<div class="container">
-  <div class="hud">
-    <div>
-      <h1>🌻 Homestead Quest Hub v5b — Pet Sanctuary & Boutique</h1>
-      <div style="font-size:0.85rem; opacity:0.9;" id="hudTitle">Title: Sprout Homesteader</div>
-    </div>
-    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-      <span class="badge" id="hudLevel">⭐ Level 1</span>
-      <span class="badge" id="hudGold">🪙 250 Gold</span>
-      <span class="badge" id="hudHearts">💖 Affection: 0</span>
-    </div>
-  </div>
 
-  <div class="nav-bar">
-    <a class="btn btn-secondary" href="index.html">⬅ Back to Main Quest Map (v5a)</a>
-    <button class="btn btn-green" onclick="exportSave()">💾 Export Save (.json)</button>
+<header>
+  <div class="brand">
+    <a class="btn btn-secondary" href="index.html">⬅ Back to Main Quest Map</a>
+    <h1>🐾 Pixel Pet Sanctuary & Boutique</h1>
+  </div>
+  <div class="hud-pills">
+    <div class="pill">⭐ Lv. <span id="hudLevel">1</span></div>
+    <div class="pill">🪙 <span id="hudGold">0</span>g</div>
+    <div class="pill">💖 Affection: <span id="hudAffection">0</span></div>
+    <button class="btn btn-secondary" id="exportBtn">⬇ Export Save</button>
     <label class="btn btn-secondary" style="cursor:pointer;">
-      📂 Import Save (.json)
-      <input type="file" accept=".json" style="display:none;" onchange="importSave(event)">
+      ⬆ Import Save <input type="file" id="importInput" accept=".json" style="display:none;">
     </label>
   </div>
+</header>
 
-  <div class="grid">
-    <!-- Left: Cozy Pet Room Stage -->
-    <div class="card">
-      <h2 id="roomHeader">🐾 Buddy's Cozy Room</h2>
-      <div class="stage" id="roomStage">
-        <svg id="sceneSvg" viewBox="0 0 500 330" width="100%" height="100%">
-          <!-- Wall & Floor -->
-          <rect x="0" y="0" width="500" height="225" fill="#fae5c3"/>
-          <rect x="0" y="220" width="500" height="8" fill="#c9935b"/>
-          <rect x="0" y="228" width="500" height="102" fill="#a66838"/>
+<div class="container">
+  <!-- LEFT: PIXEL ROOM STAGE -->
+  <div class="card">
+    <h2>
+      <span>🏡 <span id="activePetLabel">Marmalade Tabby</span>'s Room</span>
+      <span id="activeHatBadge" style="font-size:0.8rem;color:var(--muted);">No Hat</span>
+    </h2>
 
-          <!-- Sunlit Window -->
-          <g id="decor-window" style="display:none;">
-            <rect x="35" y="28" width="90" height="85" rx="6" fill="#9be0ff" stroke="#7c4a21" stroke-width="5"/>
-            <line x1="80" y1="28" x2="80" y2="113" stroke="#7c4a21" stroke-width="4"/>
-            <line x1="35" y1="70" x2="125" y2="70" stroke="#7c4a21" stroke-width="4"/>
-            <circle cx="102" cy="48" r="10" fill="#ffe066"/>
-          </g>
-
-          <!-- Pixel Wall Torch -->
-          <g id="decor-torch" style="display:none;">
-            <rect x="160" y="75" width="10" height="36" fill="#6b4226"/>
-            <rect x="158" y="62" width="14" height="14" fill="#ff9f1c"/>
-            <rect x="161" y="65" width="8" height="8" fill="#fff3b0"/>
-          </g>
-
-          <!-- Stone Hearth Fireplace -->
-          <g id="decor-fireplace" style="display:none;">
-            <rect x="355" y="110" width="110" height="115" rx="6" fill="#7d8590" stroke="#4a5568" stroke-width="3"/>
-            <rect x="348" y="102" width="124" height="14" rx="4" fill="#6b4226"/>
-            <rect x="378" y="150" width="64" height="75" rx="28" fill="#2d241e"/>
-            <path d="M395 220 Q410 175 425 220 Z" fill="#ff6b35"/>
-            <path d="M402 220 Q410 192 418 220 Z" fill="#ffd166"/>
-          </g>
-
-          <!-- Braided Rug -->
-          <g id="decor-rug" style="display:none;">
-            <ellipse cx="250" cy="272" rx="135" ry="34" fill="#d9534f" stroke="#f7e3af" stroke-width="4"/>
-            <ellipse cx="250" cy="272" rx="100" ry="22" fill="none" stroke="#ffd166" stroke-width="3" stroke-dasharray="8 6"/>
-          </g>
-
-          <!-- Plush Cloud Bed -->
-          <g id="decor-bed" style="display:none;">
-            <ellipse cx="105" cy="268" rx="62" ry="24" fill="#6c8ead" stroke="#3d2616" stroke-width="3"/>
-            <ellipse cx="105" cy="264" rx="48" ry="16" fill="#dbeafe"/>
-          </g>
-
-          <!-- Craftsman Workbench -->
-          <g id="decor-workbench" style="display:none;">
-            <rect x="360" y="218" width="105" height="16" fill="#b07d4f" stroke="#4a2c11" stroke-width="2"/>
-            <rect x="370" y="234" width="14" height="48" fill="#7c4a21"/>
-            <rect x="442" y="234" width="14" height="48" fill="#7c4a21"/>
-            <rect x="360" y="210" width="105" height="8" fill="#c83e37"/>
-          </g>
-
-          <!-- Potted Sunflower -->
-          <g id="decor-sunflower" style="display:none;">
-            <polygon points="35,260 65,260 58,295 42,295" fill="#c85a32"/>
-            <line x1="50" y1="260" x2="50" y2="212" stroke="#3b7a38" stroke-width="5"/>
-            <circle cx="50" cy="205" r="18" fill="#facc15"/>
-            <circle cx="50" cy="205" r="9" fill="#5c3a21"/>
-          </g>
-
-          <!-- Golden Kibble Bowl -->
-          <g id="decor-bowl" style="display:none;">
-            <polygon points="168,286 202,286 196,302 174,302" fill="#e6a817" stroke="#6b4226" stroke-width="2"/>
-            <ellipse cx="185" cy="286" rx="14" ry="4" fill="#7c4a21"/>
-          </g>
-
-          <!-- Active Pet Layer -->
-          <g id="petLayer" class="pet-bob"></g>
-
-          <!-- Active Hat Layer -->
-          <g id="hatLayer" class="pet-bob"></g>
-        </svg>
-      </div>
-
-      <div class="pet-controls">
-        <button class="btn" onclick="petCompanion()">💖 Pet Companion (+1 Affection)</button>
-        <input type="text" id="petNameInput" placeholder="Name your pet..." maxlength="20">
-        <button class="btn btn-secondary" onclick="savePetName()">✏️ Rename</button>
-      </div>
+    <div class="room-stage" id="roomStage">
+      <svg id="roomSvg" viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg"></svg>
     </div>
 
-    <!-- Right: Unified Pets, Hats & Room Decor Shop -->
-    <div class="card">
-      <h2>🛍️ Companion, Gear & Room Shop</h2>
-      <div class="tabs">
-        <button class="tab active" onclick="switchTab('pets', this)">🐾 Pets (9)</button>
-        <button class="tab" onclick="switchTab('hats', this)">🧢 Hats & Gear (7)</button>
-        <button class="tab" onclick="switchTab('decor', this)">🛋️ Furniture (8)</button>
-      </div>
-      <div class="shop-list" id="shopList"></div>
+    <div class="pet-controls">
+      <input type="text" id="petNameInput" maxlength="22" placeholder="Name your companion...">
+      <button class="btn btn-secondary" id="saveNameBtn">✏️ Rename</button>
+      <button class="btn btn-green" id="petActionBtn">💖 Pet (+1 Affection)</button>
     </div>
+  </div>
+
+  <!-- RIGHT: COMPANIONS, HATS & FURNITURE -->
+  <div class="card">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="pets">🐾 Companions (9)</button>
+      <button class="tab-btn" data-tab="hats">🎩 Hats & Gear (6)</button>
+      <button class="tab-btn" data-tab="furniture">🛋️ Room Decor (8)</button>
+    </div>
+    <div class="grid-items" id="shopGrid"></div>
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
-
 <script>
-const STORAGE_KEY = 'homestead_quest_hub_v5';
+const STATE_KEY = "homestead_quest_hub_v5a";
 
-const PETS = [
-  { id: 'cat', name: 'Marmalade Tabby', rarity: 'Common', cost: 0 },
-  { id: 'dog', name: 'Golden Farm Pup', rarity: 'Common', cost: 60 },
-  { id: 'blackdogs', name: 'Black Dog & Little Pup Duo', rarity: 'Common', cost: 90 },
-  { id: 'bunny', name: 'Clover Lop Bunny', rarity: 'Common', cost: 75 },
-  { id: 'chick', name: 'Pip Baby Chick', rarity: 'Common', cost: 50 },
-  { id: 'mushroom', name: 'Sprout Mushroom', rarity: 'Rare', cost: 180 },
-  { id: 'axolotl', name: 'Pink Axolotl', rarity: 'Rare', cost: 200 },
-  { id: 'elf', name: 'Cozy House Elf', rarity: 'Rare', cost: 220 },
-  { id: 'dragon', name: 'Ember Dragon', rarity: 'Mythic', cost: 350 }
-];
+// Helper to build crisp pixel grids on an integer coordinate plane
+function px(rects) {
+  return rects.map(([x, y, w, h, c]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`).join("");
+}
 
-const HATS = [
-  { id: 'none', name: 'No Hat', rarity: 'Common', cost: 0 },
-  { id: 'straw', name: 'Farmer Straw Hat', rarity: 'Common', cost: 45 },
-  { id: 'cap', name: 'Red Baseball Cap', rarity: 'Common', cost: 55 },
-  { id: 'flower', name: 'Meadow Flower Crown', rarity: 'Common', cost: 65 },
-  { id: 'diamond', name: 'Pixel Diamond Helmet', rarity: 'Rare', cost: 140 },
-  { id: 'pumpkin', name: 'Carved Pumpkin Mask', rarity: 'Rare', cost: 120 },
-  { id: 'wizard', name: 'Starlight Wizard Hat', rarity: 'Mythic', cost: 210 }
-];
+// PET PIXEL SPRITES (Designed on a 32x32 grid with feet resting cleanly at y = 30)
+// hatAnchor: [x, y] is top-center of head on the 32x32 sprite grid
+const PET_CATALOG = [
+  {
+    id: "cat", name: "Marmalade Tabby", rarity: "common", cost: 0,
+    desc: "Cozy orange barn cat who loves sunny windowsills.",
+    hatAnchors: [{ x: 16, y: 8, s: 1 }],
+    sprite: () => px([
+      // Tail
+      [5,18,2,2,"#d87328"],[4,14,2,5,"#f08c3a"],[5,12,2,3,"#ffb36b"],
+      // Body
+      [10,17,12,11,"#f08c3a"],[12,19,8,8,"#ffe0b2"],
+      // Stripes
+      [10,19,2,1,"#b85414"],[10,22,2,1,"#b85414"],[20,19,2,1,"#b85414"],[20,22,2,1,"#b85414"],
+      // Paws (bottom at y=30)
+      [10,28,4,2,"#fff3e0"],[18,28,4,2,"#fff3e0"],
+      // Ears
+      [9,5,3,4,"#d87328"],[10,6,1,2,"#ffab91"],
+      [20,5,3,4,"#d87328"],[21,6,1,2,"#ffab91"],
+      // Head
+      [9,8,14,10,"#f08c3a"],[11,13,10,5,"#ffe0b2"],
+      // Eyes & Nose
+      [12,11,2,2,"#2e1a12"],[18,11,2,2,"#2e1a12"],
+      [15,14,2,1,"#ff8a80"],
+      // Whiskers
+      [7,13,2,1,"#8d6e63"],[23,13,2,1,"#8d6e63"]
+    ])
+  },
+  {
+    id: "pup", name: "Golden Farm Pup", rarity: "common", cost: 40,
+    desc: "Loyal golden retriever pup ready to help haul lumber.",
+    hatAnchors: [{ x: 16, y: 7, s: 1 }],
+    sprite: () => px([
+      // Wagging Tail
+      [6,17,3,2,"#e6a844"],[5,14,2,4,"#f5c16c"],
+      // Body
+      [10,17,12,11,"#f5c16c"],[13,19,6,8,"#fff3d1"],
+      // Paws (y=30)
+      [10,28,4,2,"#e6a844"],[18,28,4,2,"#e6a844"],
+      // Head & Floppy Ears
+      [9,7,14,11,"#f5c16c"],
+      [7,9,3,7,"#c9842b"],[22,9,3,7,"#c9842b"],
+      // Muzzle & Eyes
+      [12,13,8,5,"#fff3d1"],
+      [12,10,2,2,"#2e1a12"],[18,10,2,2,"#2e1a12"],
+      [15,13,2,2,"#3e2723"],
+      [15,16,2,2,"#ff8a80"]
+    ])
+  },
+  {
+    id: "black_dog_duo", name: "Black Dog & Lil Pup Duo", rarity: "common", cost: 65,
+    desc: "Big sleek black shepherd sitting beside a tiny black puppy!",
+    hatAnchors: [
+      { x: 12, y: 6, s: 0.9 },
+      { x: 24, y: 15, s: 0.65 }
+    ],
+    sprite: () => px([
+      // BIG BLACK DOG (Left, feet at y=30)
+      [3,18,2,5,"#262930"],
+      [7,16,10,12,"#262930"],[9,18,6,8,"#454a54"],
+      [7,28,3,2,"#181a1f"],[14,28,3,2,"#181a1f"],
+      // Ears & Head
+      [7,3,2,4,"#181a1f"],[15,3,2,4,"#181a1f"],
+      [7,6,10,10,"#262930"],
+      [10,11,5,4,"#454a54"],
+      [9,9,2,2,"#ffd54f"],[14,9,2,2,"#ffd54f"],
+      [12,11,2,1,"#000"],
+      // Red collar
+      [8,15,8,2,"#e53935"],
 
-const DECOR = [
-  { id: 'bed', name: 'Plush Cloud Bed', rarity: 'Common', cost: 60 },
-  { id: 'rug', name: 'Braided Harvest Rug', rarity: 'Common', cost: 50 },
-  { id: 'window', name: 'Sunlit Garden Window', rarity: 'Common', cost: 70 },
-  { id: 'sunflower', name: 'Potted Sunflower', rarity: 'Common', cost: 40 },
-  { id: 'bowl', name: 'Golden Kibble Bowl', rarity: 'Common', cost: 45 },
-  { id: 'torch', name: 'Blocky Wall Torch', rarity: 'Rare', cost: 85 },
-  { id: 'workbench', name: 'Craftsman Workbench', rarity: 'Rare', cost: 130 },
-  { id: 'fireplace', name: 'Stone Hearth Fireplace', rarity: 'Mythic', cost: 220 }
-];
-
-let state = {
-  gold: 250,
-  xp: 0,
-  level: 1,
-  equippedTitle: 'Sprout Homesteader',
-  pet: {
-    name: 'Buddy',
-    species: 'cat',
-    hat: 'none',
-    affection: 0,
-    ownedPets: ['cat'],
-    ownedHats: ['none'],
-    ownedDecor: ['bed', 'rug']
+      // LITTLE BLACK PUP (Right, feet at y=30)
+      [20,21,8,7,"#2c3038"],[22,22,4,5,"#4e5461"],
+      [20,28,2,2,"#181a1f"],[26,28,2,2,"#181a1f"],
+      [20,13,2,3,"#181a1f"],[26,13,2,3,"#181a1f"],
+      [20,15,8,7,"#2c3038"],
+      [22,17,1,2,"#81d4fa"],[25,17,1,2,"#81d4fa"],
+      [23,19,2,1,"#000"],
+      [21,21,6,1,"#43a047"]
+    ])
+  },
+  {
+    id: "bunny", name: "Clover Lop Bunny", rarity: "common", cost: 50,
+    desc: "Soft cream rabbit with floppy ears and a twitchy pink nose.",
+    hatAnchors: [{ x: 16, y: 10, s: 0.95 }],
+    sprite: () => px([
+      // Cotton tail
+      [7,23,3,3,"#ffffff"],
+      // Body
+      [10,18,12,10,"#f5eee6"],[13,20,6,7,"#ffffff"],
+      // Feet (y=30)
+      [9,28,5,2,"#e0d3c5"],[18,28,5,2,"#e0d3c5"],
+      // Head
+      [10,10,12,9,"#f5eee6"],
+      // Lop Ears
+      [7,11,3,8,"#e0d3c5"],[8,12,1,6,"#f8bbd0"],
+      [22,11,3,8,"#e0d3c5"],[23,12,1,6,"#f8bbd0"],
+      // Face
+      [12,13,2,2,"#3e2723"],[18,13,2,2,"#3e2723"],
+      [15,15,2,1,"#f48fb1"]
+    ])
+  },
+  {
+    id: "chick", name: "Pip Baby Chick", rarity: "common", cost: 35,
+    desc: "Fluffy golden hatchling straight from the homestead coop.",
+    hatAnchors: [{ x: 16, y: 11, s: 0.9 }],
+    sprite: () => px([
+      // Little legs (y=30)
+      [13,27,1,3,"#ef6c00"],[12,29,3,1,"#ef6c00"],
+      [18,27,1,3,"#ef6c00"],[17,29,3,1,"#ef6c00"],
+      // Round fluffy body
+      [10,17,12,10,"#ffd54f"],[12,19,8,7,"#fff59d"],
+      // Wings
+      [8,19,2,5,"#fbc02d"],[22,19,2,5,"#fbc02d"],
+      // Head & Tuft
+      [15,9,2,2,"#fbc02d"],
+      [11,11,10,7,"#ffd54f"],
+      // Eyes & Beak
+      [13,13,1,2,"#212121"],[18,13,1,2,"#212121"],
+      [15,15,2,2,"#ff6f00"]
+    ])
+  },
+  {
+    id: "mushroom", name: "Sprout Mushroom", rarity: "rare", cost: 110,
+    desc: "Cheerful woodland mushroom pal with a crimson spotted cap.",
+    hatAnchors: [{ x: 16, y: 8, s: 1.05 }],
+    sprite: () => px([
+      // Stem & Feet (y=30)
+      [11,18,10,10,"#f5ebd6"],[13,20,6,7,"#fff8eb"],
+      [11,28,3,2,"#d7c4a3"],[18,28,3,2,"#d7c4a3"],
+      // Eyes & Blush
+      [13,21,1,2,"#2e1a12"],[18,21,1,2,"#2e1a12"],
+      [12,23,1,1,"#ff8a80"],[19,23,1,1,"#ff8a80"],
+      // Red Cap
+      [9,8,14,3,"#d32f2f"],
+      [7,11,18,5,"#e53935"],
+      [6,15,20,3,"#b71c1c"],
+      // White Spots
+      [10,10,3,3,"#fff8e7"],[18,10,3,2,"#fff8e7"],[14,13,3,2,"#fff8e7"]
+    ])
+  },
+  {
+    id: "axolotl", name: "Pink Axolotl", rarity: "rare", cost: 125,
+    desc: "Smiling pastel water-sprite with feathery coral gills.",
+    hatAnchors: [{ x: 16, y: 10, s: 0.95 }],
+    sprite: () => px([
+      // Fin Tail
+      [5,20,4,5,"#f48fb1"],[4,21,2,3,"#f8bbd0"],
+      // Body & Feet (y=30)
+      [10,19,12,9,"#f8bbd0"],[12,21,8,6,"#fce4ec"],
+      [10,28,3,2,"#f06292"],[19,28,3,2,"#f06292"],
+      // Feathery Gills
+      [6,10,3,2,"#ec407a"],[5,13,4,2,"#ec407a"],[6,16,3,2,"#ec407a"],
+      [23,10,3,2,"#ec407a"],[23,13,4,2,"#ec407a"],[23,16,3,2,"#ec407a"],
+      // Head
+      [9,10,14,9,"#f8bbd0"],
+      // Eyes & Smile
+      [12,13,2,2,"#1a1a1a"],[18,13,2,2,"#1a1a1a"],
+      [14,16,4,1,"#d81b60"]
+    ])
+  },
+  {
+    id: "elf", name: "Cozy House Elf", rarity: "rare", cost: 140,
+    desc: "Helpful homestead sprite wearing a stitched burlap tunic.",
+    hatAnchors: [{ x: 16, y: 7, s: 0.95 }],
+    sprite: () => px([
+      // Feet (y=30)
+      [11,28,3,2,"#d7a98c"],[18,28,3,2,"#d7a98c"],
+      // Burlap Tunic
+      [10,17,12,11,"#a1887f"],[12,18,8,9,"#bcaaa4"],
+      [10,22,12,2,"#5d4037"], // Belt
+      // Arms
+      [8,18,2,6,"#eac0a2"],[22,18,2,6,"#eac0a2"],
+      // Big Pointy Ears
+      [4,10,5,2,"#eac0a2"],[5,12,4,2,"#d7a98c"],
+      [23,10,5,2,"#eac0a2"],[23,12,4,2,"#d7a98c"],
+      // Head
+      [10,7,12,10,"#eac0a2"],
+      // Big Emerald Eyes
+      [12,10,2,3,"#2e7d32"],[18,10,2,3,"#2e7d32"],
+      [15,14,2,1,"#bf8f73"]
+    ])
+  },
+  {
+    id: "dragon", name: "Ember Dragon", rarity: "mythic", cost: 220,
+    desc: "Tiny crimson dragon with gold horns and a flame-tipped tail.",
+    hatAnchors: [{ x: 16, y: 7, s: 0.95 }],
+    sprite: () => px([
+      // Flame Tail
+      [4,21,5,3,"#c62828"],[2,18,3,4,"#ff6f00"],[2,16,2,2,"#ffd54f"],
+      // Wings
+      [6,13,4,6,"#8e0000"],[22,13,4,6,"#8e0000"],
+      // Body & Belly
+      [10,17,12,11,"#d32f2f"],[13,18,6,9,"#ffb74d"],
+      // Claws (y=30)
+      [10,28,3,2,"#b71c1c"],[19,28,3,2,"#b71c1c"],
+      // Gold Horns
+      [11,4,2,3,"#ffd54f"],[19,4,2,3,"#ffd54f"],
+      // Head
+      [10,7,12,10,"#d32f2f"],
+      // Eyes & Nostrils
+      [12,10,2,2,"#fff176"],[18,10,2,2,"#fff176"],
+      [14,14,1,1,"#ff8f00"],[17,14,1,1,"#ff8f00"]
+    ])
   }
-};
+];
 
-let currentTab = 'pets';
+// HAT PIXEL SPRITES (Centered around x=0, bottom brim at y=0 so they sit right on head anchor!)
+const HAT_CATALOG = [
+  {
+    id: "none", name: "No Hat", cost: 0, desc: "Let those ears breathe.",
+    draw: () => ""
+  },
+  {
+    id: "straw", name: "Farmer Straw Hat", cost: 30, desc: "Classic wide-brim sun hat.",
+    draw: () => px([
+      [-5,-5,10,3,"#f4d06f"],[-5,-3,10,1,"#d32f2f"],[-8,-2,16,2,"#e6b84c"]
+    ])
+  },
+  {
+    id: "cap", name: "Red Baseball Cap", cost: 45, desc: "Sporty crimson cap with white front.",
+    draw: () => px([
+      [-4,-5,8,3,"#d32f2f"],[-2,-5,4,2,"#ffffff"],[-4,-2,11,2,"#b71c1c"]
+    ])
+  },
+  {
+    id: "flower", name: "Meadow Flower Crown", cost: 55, desc: "Woven daisies and pink blossoms.",
+    draw: () => px([
+      [-6,-2,12,2,"#558b2f"],
+      [-5,-3,2,2,"#fff59d"],[-1,-3,2,2,"#f48fb1"],[3,-3,2,2,"#81d4fa"]
+    ])
+  },
+  {
+    id: "diamond", name: "Pixel Diamond Helmet", cost: 95, desc: "Crafted from 5 rare cyan diamonds.",
+    draw: () => px([
+      [-5,-6,10,2,"#26c6da"],[-6,-4,12,4,"#00acc1"],
+      [-6,-1,3,3,"#00838f"],[3,-1,3,3,"#00838f"],[-1,-2,2,2,"#00838f"],
+      [-4,-5,2,1,"#b2ebf2"]
+    ])
+  },
+  {
+    id: "pumpkin", name: "Carved Pumpkin Mask", cost: 80, desc: "Spooky glowing jack-o-lantern helm.",
+    draw: () => px([
+      [-1,-7,2,2,"#33691e"],
+      [-5,-5,10,6,"#ef6c00"],[-3,-5,2,6,"#f57c00"],[1,-5,2,6,"#f57c00"],
+      [-3,-3,2,1,"#fff176"],[1,-3,2,1,"#fff176"],[-3,-1,6,1,"#fff176"]
+    ])
+  },
+  {
+    id: "wizard", name: "Starlight Wizard Hat", cost: 120, desc: "Enchanted indigo hat with gold stars.",
+    draw: () => px([
+      [-1,-9,3,2,"#3949ab"],[-3,-7,6,2,"#3949ab"],[-5,-5,10,3,"#283593"],
+      [-8,-2,16,2,"#1a237e"],[-1,-5,2,2,"#ffd54f"]
+    ])
+  }
+];
+
+// ROOM FURNITURE (Positioned cleanly in the 160x120 room stage without overlapping the center pet!)
+const FURNITURE_CATALOG = [
+  {
+    id: "window", name: "Sunlit Garden Window", cost: 45, desc: "Looks out onto blue skies and rolling hills.",
+    preview: () => px([[4,4,24,24,"#5d4037"],[6,6,20,20,"#81d4fa"],[6,18,20,8,"#7cb342"],[15,6,2,20,"#5d4037"],[6,15,20,2,"#5d4037"]]),
+    roomSvg: () => px([
+      [64,14,32,26,"#4e342e"],[66,16,28,22,"#81d4fa"],
+      [69,19,6,3,"#ffffff"],[82,21,7,2,"#ffffff"],
+      [66,29,28,9,"#7cb342"],
+      [79,16,2,22,"#4e342e"],[66,26,28,2,"#4e342e"]
+    ])
+  },
+  {
+    id: "rug", name: "Braided Harvest Rug", cost: 35, desc: "Warm woven rug right beneath your pet's paws.",
+    preview: () => px([[4,10,24,12,"#8d6e63"],[6,12,20,8,"#d84315"],[9,14,14,4,"#ffb300"]]),
+    roomSvg: () => px([
+      [44,86,72,22,"#6d4c41"],
+      [47,88,66,18,"#c62828"],
+      [51,91,58,12,"#ef6c00"],
+      [56,94,48,6,"#ffd54f"]
+    ])
+  },
+  {
+    id: "bed", name: "Plush Cloud Bed", cost: 60, desc: "Cozy quilted pet cushion in the left corner.",
+    preview: () => px([[4,14,24,12,"#5c6bc0"],[6,12,20,10,"#e8eaf6"],[8,14,16,6,"#c5cae9"]]),
+    roomSvg: () => px([
+      [10,82,34,14,"#3949ab"],
+      [12,79,30,12,"#e8eaf6"],
+      [15,81,24,7,"#c5cae9"]
+    ])
+  },
+  {
+    id: "sunflower", name: "Potted Sunflower", cost: 40, desc: "Bright blooming sunflower in a terracotta pot.",
+    preview: () => px([[11,20,10,8,"#d84315"],[15,12,2,8,"#558b2f"],[11,5,10,10,"#ffb300"],[14,8,4,4,"#4e342e"]]),
+    roomSvg: () => px([
+      [130,78,14,12,"#d84315"],[128,76,18,3,"#bf360c"],
+      [136,62,2,14,"#558b2f"],[132,68,4,2,"#7cb342"],[138,66,4,2,"#7cb342"],
+      [131,52,12,12,"#ffb300"],[134,55,6,6,"#4e342e"]
+    ])
+  },
+  {
+    id: "bowl", name: "Golden Kibble Bowl", cost: 30, desc: "Always topped up with crunchy homestead treats.",
+    preview: () => px([[8,16,16,8,"#ffb300"],[10,14,12,3,"#6d4c41"]]),
+    roomSvg: () => px([
+      [108,94,18,7,"#ffb300"],[110,99,14,2,"#ff8f00"],
+      [110,92,14,3,"#6d4c41"]
+    ])
+  },
+  {
+    id: "torch", name: "Blocky Wall Torch", cost: 50, desc: "Pixel wood torch casting a warm flickering glow.",
+    preview: () => px([[14,12,4,14,"#6d4c41"],[13,7,6,5,"#ff6f00"],[14,8,4,3,"#fff176"]]),
+    roomSvg: () => px([
+      [24,34,4,14,"#5d4037"],[23,28,6,6,"#ff6f00"],[24,29,4,4,"#fff176"]
+    ])
+  },
+  {
+    id: "workbench", name: "Craftsman Workbench", cost: 85, desc: "Sturdy pixel crafting table with grid top.",
+    preview: () => px([[4,10,24,5,"#8d6e63"],[6,15,4,11,"#5d4037"],[22,15,4,11,"#5d4037"],[10,15,12,6,"#6d4c41"]]),
+    roomSvg: () => px([
+      [114,56,34,6,"#a1887f"],[114,54,34,3,"#d7ccc8"],
+      [117,62,5,14,"#5d4037"],[140,62,5,14,"#5d4037"],
+      [122,62,18,8,"#6d4c41"]
+    ])
+  },
+  {
+    id: "fireplace", name: "Stone Hearth Fireplace", cost: 130, desc: "Crackling brick hearth for cozy winter nights.",
+    preview: () => px([[5,6,22,22,"#757575"],[10,14,12,14,"#212121"],[12,18,8,10,"#ff5722"],[14,21,4,7,"#ffeb3b"]]),
+    roomSvg: () => px([
+      [8,38,32,42,"#757575"],[6,35,36,4,"#4e342e"],
+      [14,54,20,26,"#212121"],
+      [17,62,14,18,"#e64a19"],[20,66,8,14,"#ffb300"],[22,71,4,9,"#fff59d"]
+    ])
+  }
+];
+
+function defaultState() {
+  return {
+    gold: 150,
+    xp: 0,
+    level: 1,
+    pet: {
+      activePet: "cat",
+      petName: "Marmalade",
+      unlockedPets: ["cat"],
+      activeHat: "none",
+      unlockedHats: ["none"],
+      unlockedFurniture: ["window", "rug"],
+      affection: 0
+    }
+  };
+}
+
+let state = defaultState();
+let currentTab = "pets";
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(STATE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      state = { ...state, ...parsed };
-      if (!state.pet) state.pet = { name: 'Buddy', species: 'cat', hat: 'none', affection: 0, ownedPets: ['cat'], ownedHats: ['none'], ownedDecor: ['bed'] };
-      if (!Array.isArray(state.pet.ownedPets)) state.pet.ownedPets = ['cat'];
-      if (!Array.isArray(state.pet.ownedHats)) state.pet.ownedHats = ['none'];
-      if (!Array.isArray(state.pet.ownedDecor)) state.pet.ownedDecor = [];
+      state = { ...defaultState(), ...parsed };
+      state.pet = { ...defaultState().pet, ...(parsed.pet || {}) };
     }
   } catch (e) {}
 }
 
 function saveState() {
-  try {
-    const existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-    const merged = { ...existing, ...state, pet: state.pet };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
-  } catch (e) {}
+  localStorage.setItem(STATE_KEY, JSON.stringify(state));
+  renderAll();
 }
 
-function showToast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2200);
-}
+function renderRoom() {
+  const svg = document.getElementById("roomSvg");
+  const pState = state.pet;
+  const petObj = PET_CATALOG.find(p => p.id === pState.activePet) || PET_CATALOG[0];
+  const hatObj = HAT_CATALOG.find(h => h.id === pState.activeHat) || HAT_CATALOG[0];
 
-function renderPetSvg(species) {
-  switch (species) {
-    case 'dog':
-      return `<ellipse cx="250" cy="240" rx="34" ry="28" fill="#e09f3e"/>
-              <circle cx="250" cy="198" r="26" fill="#e09f3e"/>
-              <ellipse cx="224" cy="196" rx="8" ry="18" fill="#9e5a16"/>
-              <ellipse cx="276" cy="196" rx="8" ry="18" fill="#9e5a16"/>
-              <circle cx="241" cy="194" r="3.5" fill="#222"/><circle cx="259" cy="194" r="3.5" fill="#222"/>
-              <ellipse cx="250" cy="204" rx="6" ry="4" fill="#222"/>`;
-    case 'blackdogs':
-      return `<!-- Big Black Dog -->
-              <ellipse cx="235" cy="240" rx="32" ry="27" fill="#2b2d42"/>
-              <circle cx="235" cy="198" r="24" fill="#2b2d42"/>
-              <polygon points="215,182 222,162 232,178" fill="#1a1b26"/>
-              <polygon points="255,182 248,162 238,178" fill="#1a1b26"/>
-              <circle cx="227" cy="195" r="3.2" fill="#fff"/><circle cx="243" cy="195" r="3.2" fill="#fff"/>
-              <circle cx="235" cy="204" r="4" fill="#ff758f"/>
-              <!-- Little Black Pup -->
-              <ellipse cx="288" cy="252" rx="18" ry="16" fill="#2b2d42"/>
-              <circle cx="288" cy="226" r="15" fill="#2b2d42"/>
-              <polygon points="275,216 279,204 285,214" fill="#1a1b26"/>
-              <polygon points="301,216 297,204 291,214" fill="#1a1b26"/>
-              <circle cx="283" cy="224" r="2.4" fill="#fff"/><circle cx="293" cy="224" r="2.4" fill="#fff"/>`;
-    case 'bunny':
-      return `<ellipse cx="250" cy="242" rx="30" ry="26" fill="#f8f9fa" stroke="#ced4da" stroke-width="2"/>
-              <circle cx="250" cy="202" r="23" fill="#f8f9fa" stroke="#ced4da" stroke-width="2"/>
-              <ellipse cx="236" cy="168" rx="7" ry="22" fill="#f8f9fa" stroke="#ced4da" stroke-width="2"/>
-              <ellipse cx="264" cy="168" rx="7" ry="22" fill="#f8f9fa" stroke="#ced4da" stroke-width="2"/>
-              <circle cx="242" cy="199" r="3" fill="#222"/><circle cx="258" cy="199" r="3" fill="#222"/>
-              <circle cx="250" cy="206" r="3" fill="#ff8fa3"/>`;
-    case 'chick':
-      return `<circle cx="250" cy="236" r="28" fill="#ffd166"/>
-              <circle cx="250" cy="198" r="21" fill="#ffd166"/>
-              <polygon points="244,202 256,202 250,211" fill="#f77f00"/>
-              <circle cx="242" cy="195" r="3" fill="#222"/><circle cx="258" cy="195" r="3" fill="#222"/>`;
-    case 'mushroom':
-      return `<rect x="234" y="215" width="32" height="46" rx="12" fill="#f4ebd9" stroke="#bfa888" stroke-width="2"/>
-              <path d="M204 218 C204 168, 296 168, 296 218 Z" fill="#d62828"/>
-              <circle cx="232" cy="192" r="7" fill="#fff"/><circle cx="268" cy="194" r="6" fill="#fff"/><circle cx="250" cy="180" r="5" fill="#fff"/>
-              <circle cx="243" cy="233" r="3" fill="#222"/><circle cx="257" cy="233" r="3" fill="#222"/>`;
-    case 'axolotl':
-      return `<ellipse cx="250" cy="240" rx="28" ry="25" fill="#ffafcc"/>
-              <circle cx="250" cy="200" r="25" fill="#ffafcc"/>
-              <line x1="225" y1="190" x2="208" y2="182" stroke="#fb6f92" stroke-width="5" stroke-linecap="round"/>
-              <line x1="224" y1="202" x2="206" y2="202" stroke="#fb6f92" stroke-width="5" stroke-linecap="round"/>
-              <line x1="275" y1="190" x2="292" y2="182" stroke="#fb6f92" stroke-width="5" stroke-linecap="round"/>
-              <line x1="276" y1="202" x2="294" y2="202" stroke="#fb6f92" stroke-width="5" stroke-linecap="round"/>
-              <circle cx="240" cy="197" r="3.5" fill="#222"/><circle cx="260" cy="197" r="3.5" fill="#222"/>
-              <path d="M244 206 Q250 212 256 206" stroke="#222" stroke-width="2.5" fill="none"/>`;
-    case 'elf':
-      return `<polygon points="228,262 272,262 264,215 236,215" fill="#a98467"/>
-              <circle cx="250" cy="196" r="22" fill="#f5cac3"/>
-              <polygon points="228,194 205,186 228,204" fill="#f5cac3"/>
-              <polygon points="272,194 295,186 272,204" fill="#f5cac3"/>
-              <circle cx="242" cy="194" r="3.5" fill="#2b9348"/><circle cx="258" cy="194" r="3.5" fill="#2b9348"/>`;
-    case 'dragon':
-      return `<path d="M218 228 Q190 202 212 246 Z" fill="#9b5de5"/>
-              <path d="M282 228 Q310 202 288 246 Z" fill="#9b5de5"/>
-              <ellipse cx="250" cy="240" rx="30" ry="27" fill="#5e548e"/>
-              <circle cx="250" cy="198" r="24" fill="#5e548e"/>
-              <polygon points="234,178 228,158 242,175" fill="#ffd166"/>
-              <polygon points="266,178 272,158 258,175" fill="#ffd166"/>
-              <circle cx="241" cy="195" r="3.5" fill="#ffd166"/><circle cx="259" cy="195" r="3.5" fill="#ffd166"/>`;
-    default: // cat
-      return `<ellipse cx="250" cy="240" rx="32" ry="27" fill="#f48c06"/>
-              <circle cx="250" cy="198" r="25" fill="#f48c06"/>
-              <polygon points="228,180 232,158 244,176" fill="#e85d04"/>
-              <polygon points="272,180 268,158 256,176" fill="#e85d04"/>
-              <circle cx="241" cy="195" r="3.5" fill="#222"/><circle cx="259" cy="195" r="3.5" fill="#222"/>
-              <polygon points="246,202 254,202 250,207" fill="#ff758f"/>`;
-  }
-}
+  // 1. Cottage Wall & Wood Plank Floor (160x120 coordinate system)
+  let layers = px([
+    [0, 0, 160, 74, "#e6cfa8"],   // Warm plaster wall
+    [0, 0, 160, 6, "#5d4037"],    // Ceiling beam
+    [0, 70, 160, 4, "#6d4c41"],   // Baseboard trim
+    [0, 74, 160, 46, "#b87b48"],  // Wood floor base
+    [0, 85, 160, 1, "#8d582c"],   // Plank lines
+    [0, 97, 160, 1, "#8d582c"],
+    [0, 109, 160, 1, "#8d582c"]
+  ]);
 
-function renderHatSvg(hat, cx, cy, scale = 1) {
-  if (!hat || hat === 'none') return '';
-  let shape = '';
-  if (hat === 'straw') {
-    shape = `<ellipse cx="0" cy="0" rx="36" ry="9" fill="#e9c46a" stroke="#8b5a2b" stroke-width="2"/>
-             <rect x="-18" y="-16" width="36" height="16" rx="5" fill="#f4a261"/>`;
-  } else if (hat === 'cap') {
-    shape = `<path d="M-20 0 A20 18 0 0 1 20 0 Z" fill="#d62828"/>
-             <rect x="0" y="-4" width="30" height="6" rx="3" fill="#9b2226"/>`;
-  } else if (hat === 'flower') {
-    shape = `<ellipse cx="0" cy="0" rx="24" ry="6" fill="#52b788"/>
-             <circle cx="-14" cy="-2" r="5" fill="#ff758f"/><circle cx="0" cy="-4" r="5" fill="#ffd166"/><circle cx="14" cy="-2" r="5" fill="#90dbf4"/>`;
-  } else if (hat === 'diamond') {
-    shape = `<rect x="-22" y="-22" width="44" height="24" fill="#48cae4" stroke="#0077b6" stroke-width="2"/>
-             <rect x="-16" y="-8" width="10" height="10" fill="#222"/><rect x="6" y="-8" width="10" height="10" fill="#222"/>`;
-  } else if (hat === 'pumpkin') {
-    shape = `<rect x="-24" y="-26" width="48" height="34" rx="8" fill="#f77f00" stroke="#9b2226" stroke-width="2"/>
-             <polygon points="-12,-14 -6,-14 -9,-8" fill="#ffd166"/><polygon points="6,-14 12,-14 9,-8" fill="#ffd166"/>`;
-  } else if (hat === 'wizard') {
-    shape = `<ellipse cx="0" cy="0" rx="34" ry="8" fill="#3c096c"/>
-             <polygon points="-20,0 20,0 0,-42" fill="#5a189a"/>
-             <circle cx="0" cy="-18" r="4" fill="#ffd166"/>`;
-  }
-  return `<g transform="translate(${cx},${cy}) scale(${scale})">${shape}</g>`;
-}
-
-function updateScene() {
-  document.getElementById('hudGold').textContent = `🪙 ${state.gold} Gold`;
-  document.getElementById('hudLevel').textContent = `⭐ Level ${state.level}`;
-  document.getElementById('hudTitle').textContent = `Title: ${state.equippedTitle || 'Sprout Homesteader'}`;
-  document.getElementById('hudHearts').textContent = `💖 Affection: ${state.pet.affection || 0}`;
-  document.getElementById('roomHeader').textContent = `🐾 ${state.pet.name}'s Cozy Room`;
-  document.getElementById('petNameInput').value = state.pet.name;
-
-  DECOR.forEach(d => {
-    const el = document.getElementById(`decor-${d.id}`);
-    if (el) el.style.display = state.pet.ownedDecor.includes(d.id) ? 'block' : 'none';
+  // 2. Render Unlocked Furniture (in clean back-to-front order)
+  const order = ["window", "torch", "fireplace", "workbench", "rug", "bed", "sunflower", "bowl"];
+  order.forEach(fid => {
+    if (pState.unlockedFurniture.includes(fid)) {
+      const fItem = FURNITURE_CATALOG.find(f => f.id === fid);
+      if (fItem) layers += fItem.roomSvg();
+    }
   });
 
-  document.getElementById('petLayer').innerHTML = renderPetSvg(state.pet.species);
-
-  let hatHtml = '';
-  if (state.pet.species === 'blackdogs') {
-    hatHtml = renderHatSvg(state.pet.hat, 235, 174, 0.92) + renderHatSvg(state.pet.hat, 288, 211, 0.62);
-  } else if (state.pet.species === 'mushroom') {
-    hatHtml = renderHatSvg(state.pet.hat, 250, 170, 0.95);
-  } else {
-    hatHtml = renderHatSvg(state.pet.hat, 250, 174, 1);
+  // 3. Render Active Pet Centered on the Rug!
+  // Sprite is 32x32 with feet at y=30. Scaling by 1.5 -> 48x48, feet at 30*1.5 = 45px below group y.
+  // Placing group at x=56 (center: 56 + 24 = 80), y=53 -> feet land at y=98 right on the rug!
+  let hatLayer = "";
+  if (hatObj && hatObj.id !== "none") {
+    petObj.hatAnchors.forEach(a => {
+      hatLayer += `<g transform="translate(${a.x}, ${a.y}) scale(${a.s})">${hatObj.draw()}</g>`;
+    });
   }
-  document.getElementById('hatLayer').innerHTML = hatHtml;
-}
 
-function switchTab(tab, btn) {
-  currentTab = tab;
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  btn.classList.add('active');
-  renderShop();
+  layers += `
+    <g class="pet-bob">
+      <g transform="translate(56, 53) scale(1.5)">
+        ${petObj.sprite()}
+        ${hatLayer}
+      </g>
+    </g>
+  `;
+
+  svg.innerHTML = layers;
+
+  document.getElementById("activePetLabel").textContent = pState.petName || petObj.name;
+  document.getElementById("activeHatBadge").textContent = hatObj.id === "none" ? "No Hat" : `Wearing: ${hatObj.name}`;
+  document.getElementById("petNameInput").value = pState.petName || "";
 }
 
 function renderShop() {
-  const list = document.getElementById('shopList');
-  list.innerHTML = '';
-  const items = currentTab === 'pets' ? PETS : currentTab === 'hats' ? HATS : DECOR;
+  const grid = document.getElementById("shopGrid");
+  const pState = state.pet;
+  grid.innerHTML = "";
 
-  items.forEach(item => {
-    const owned = currentTab === 'pets' ? state.pet.ownedPets.includes(item.id)
-                : currentTab === 'hats' ? state.pet.ownedHats.includes(item.id)
-                : state.pet.ownedDecor.includes(item.id);
-    const active = currentTab === 'pets' ? state.pet.species === item.id
-                 : currentTab === 'hats' ? state.pet.hat === item.id
-                 : owned;
-
-    const rClass = item.rarity === 'Mythic' ? 'r-mythic' : item.rarity === 'Rare' ? 'r-rare' : 'r-common';
-    const card = document.createElement('div');
-    card.className = 'item' + (owned ? ' owned' : '');
-    card.innerHTML = `
-      <div>
-        <span class="rarity ${rClass}">${item.rarity}</span>
-        <div class="item-title" style="margin-top:4px;">${item.name}</div>
-      </div>
-      <button class="btn ${active ? 'btn-green' : owned ? 'btn-secondary' : ''}" style="width:100%; justify-content:center;"
-        onclick="handleShopAction('${item.id}', ${item.cost})">
-        ${active ? (currentTab === 'decor' ? '✔ Placed' : '✔ Equipped') : owned ? 'Equip' : `🪙 ${item.cost} Gold`}
-      </button>
-    `;
-    list.appendChild(card);
-  });
+  if (currentTab === "pets") {
+    PET_CATALOG.forEach(pet => {
+      const unlocked = pState.unlockedPets.includes(pet.id);
+      const active = pState.activePet === pet.id;
+      const card = document.createElement("div");
+      card.className = "item-card" + (active ? " equipped" : "");
+      card.innerHTML = `
+        <span class="rarity r-${pet.rarity}">${pet.rarity}</span>
+        <div class="preview-box"><svg viewBox="0 0 32 32">${pet.sprite()}</svg></div>
+        <div class="item-title">${pet.name}</div>
+        <div class="item-desc">${pet.desc}</div>
+        <button class="btn ${active ? 'btn-green' : unlocked ? 'btn-secondary' : 'btn-gold'}" style="justify-content:center;width:100%;">
+          ${active ? '✓ Active' : unlocked ? 'Select' : `🪙 ${pet.cost}g`}
+        </button>
+      `;
+      card.querySelector("button").onclick = () => {
+        if (unlocked) {
+          pState.activePet = pet.id;
+          pState.petName = pet.name;
+          saveState();
+        } else if (state.gold >= pet.cost) {
+          state.gold -= pet.cost;
+          pState.unlockedPets.push(pet.id);
+          pState.activePet = pet.id;
+          pState.petName = pet.name;
+          saveState();
+        } else {
+          alert("Not enough Gold yet! Complete more homestead quests to earn Gold.");
+        }
+      };
+      grid.appendChild(card);
+    });
+  } else if (currentTab === "hats") {
+    HAT_CATALOG.forEach(hat => {
+      const unlocked = pState.unlockedHats.includes(hat.id);
+      const active = pState.activeHat === hat.id;
+      const card = document.createElement("div");
+      card.className = "item-card" + (active ? " equipped" : "");
+      card.innerHTML = `
+        <div class="preview-box"><svg viewBox="-10 -12 20 16">${hat.draw()}</svg></div>
+        <div class="item-title">${hat.name}</div>
+        <div class="item-desc">${hat.desc}</div>
+        <button class="btn ${active ? 'btn-green' : unlocked ? 'btn-secondary' : 'btn-gold'}" style="justify-content:center;width:100%;">
+          ${active ? '✓ Wearing' : unlocked ? 'Equip' : `🪙 ${hat.cost}g`}
+        </button>
+      `;
+      card.querySelector("button").onclick = () => {
+        if (unlocked) {
+          pState.activeHat = hat.id;
+          saveState();
+        } else if (state.gold >= hat.cost) {
+          state.gold -= hat.cost;
+          pState.unlockedHats.push(hat.id);
+          pState.activeHat = hat.id;
+          saveState();
+        } else {
+          alert("Not enough Gold yet!");
+        }
+      };
+      grid.appendChild(card);
+    });
+  } else {
+    FURNITURE_CATALOG.forEach(item => {
+      const unlocked = pState.unlockedFurniture.includes(item.id);
+      const card = document.createElement("div");
+      card.className = "item-card" + (unlocked ? " equipped" : "");
+      card.innerHTML = `
+        <div class="preview-box"><svg viewBox="0 0 32 32">${item.preview()}</svg></div>
+        <div class="item-title">${item.name}</div>
+        <div class="item-desc">${item.desc}</div>
+        <button class="btn ${unlocked ? 'btn-green' : 'btn-gold'}" style="justify-content:center;width:100%;">
+          ${unlocked ? '✓ Placed in Room' : `🪙 ${item.cost}g`}
+        </button>
+      `;
+      card.querySelector("button").onclick = () => {
+        if (unlocked) return;
+        if (state.gold >= item.cost) {
+          state.gold -= item.cost;
+          pState.unlockedFurniture.push(item.id);
+          saveState();
+        } else {
+          alert("Not enough Gold yet!");
+        }
+      };
+      grid.appendChild(card);
+    });
+  }
 }
 
-function handleShopAction(id, cost) {
-  if (currentTab === 'pets') {
-    if (!state.pet.ownedPets.includes(id)) {
-      if (state.gold < cost) return showToast('Not enough Gold! Complete quests in v5a.');
-      state.gold -= cost;
-      state.pet.ownedPets.push(id);
-      showToast('Unlocked new companion!');
-    }
-    state.pet.species = id;
-  } else if (currentTab === 'hats') {
-    if (!state.pet.ownedHats.includes(id)) {
-      if (state.gold < cost) return showToast('Not enough Gold!');
-      state.gold -= cost;
-      state.pet.ownedHats.push(id);
-      showToast('Unlocked new gear!');
-    }
-    state.pet.hat = id;
-  } else if (currentTab === 'decor') {
-    if (!state.pet.ownedDecor.includes(id)) {
-      if (state.gold < cost) return showToast('Not enough Gold!');
-      state.gold -= cost;
-      state.pet.ownedDecor.push(id);
-      showToast('Added furniture to room!');
-    }
-  }
-  saveState();
-  updateScene();
+function renderAll() {
+  document.getElementById("hudLevel").textContent = state.level || 1;
+  document.getElementById("hudGold").textContent = state.gold || 0;
+  document.getElementById("hudAffection").textContent = state.pet.affection || 0;
+  renderRoom();
   renderShop();
 }
 
-function petCompanion() {
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentTab = btn.dataset.tab;
+    renderShop();
+  });
+});
+
+document.getElementById("saveNameBtn").addEventListener("click", () => {
+  const val = document.getElementById("petNameInput").value.trim();
+  if (val) {
+    state.pet.petName = val;
+    saveState();
+  }
+});
+
+document.getElementById("petActionBtn").addEventListener("click", () => {
   state.pet.affection = (state.pet.affection || 0) + 1;
   saveState();
-  updateScene();
-  const stage = document.getElementById('roomStage');
-  const h = document.createElement('div');
-  h.className = 'heart-float';
-  h.textContent = '💖';
-  h.style.left = (225 + Math.random() * 40) + 'px';
-  h.style.top = '155px';
-  stage.appendChild(h);
-  setTimeout(() => h.remove(), 1100);
-}
+  const stage = document.getElementById("roomStage");
+  const heart = document.createElement("div");
+  heart.className = "float-heart";
+  heart.textContent = "💖";
+  heart.style.left = (44 + Math.random() * 12) + "%";
+  heart.style.top = "48%";
+  stage.appendChild(heart);
+  setTimeout(() => heart.remove(), 1000);
+});
 
-function savePetName() {
-  const val = document.getElementById('petNameInput').value.trim();
-  if (!val) return;
-  state.pet.name = val;
-  saveState();
-  updateScene();
-  showToast(`Renamed companion to ${val}!`);
-}
-
-function exportSave() {
-  const raw = localStorage.getItem(STORAGE_KEY) || JSON.stringify(state);
-  const blob = new Blob([raw], { type: 'application/json' });
-  const a = document.createElement('a');
+document.getElementById("exportBtn").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = 'homestead_quest_save.json';
+  a.download = "homestead_save.json";
   a.click();
-}
+});
 
-function importSave(e) {
+document.getElementById("importInput").addEventListener("change", (e) => {
   const file = e.target.files[0];
   if (!file) return;
   const reader = new FileReader();
-  reader.onload = () => {
+  reader.onload = (ev) => {
     try {
-      const data = JSON.parse(reader.result);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-      loadState();
-      updateScene();
-      renderShop();
-      showToast('Save imported successfully!');
+      const imported = JSON.parse(ev.target.result);
+      state = { ...defaultState(), ...imported };
+      state.pet = { ...defaultState().pet, ...(imported.pet || {}) };
+      saveState();
+      alert("Save imported!");
     } catch (err) {
-      showToast('Invalid save file.');
+      alert("Invalid save file.");
     }
   };
   reader.readAsText(file);
-}
+});
 
 loadState();
-updateScene();
-renderShop();
+renderAll();
 </script>
+
 <!-- HOMESTEAD FIREBASE CLOUD SYNC v2 -->
 <div id="fbSyncBar" style="position:fixed;bottom:14px;right:14px;z-index:9999;background:#3e2723;color:#fff8e7;border:3px solid #d4a359;border-radius:12px;padding:10px 14px;box-shadow:0 6px 18px rgba(0,0,0,0.35);font-family:inherit;font-size:13px;max-width:340px;">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
